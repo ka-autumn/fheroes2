@@ -34,6 +34,7 @@
 #include "game.h"
 #include "game_auto_playtest.h"
 #include "game_io.h"
+#include "game_over.h"
 #include "game_static.h"
 #include "heroes.h"
 #include "icn.h"
@@ -46,6 +47,7 @@
 #include "resource.h"
 #include "serialize.h"
 #include "settings.h"
+#include "ui_language.h"
 #include "world.h"
 
 namespace
@@ -213,7 +215,7 @@ void Game::verifyShogunPlaythrough( const char * mapPath )
     playtest.enableAnimation( false );
     playtest.enableSounds( false );
 
-    StartGame();
+    require( StartGame() == fheroes2::GameMode::HIGHSCORES_STANDARD, "The AI playthrough did not reach a victory" );
 
     bool shogunWon = false;
     bool shogunLost = false;
@@ -221,7 +223,7 @@ void Game::verifyShogunPlaythrough( const char * mapPath )
         const Player * player = Players::Get( playerResult.color );
         if ( player && player->GetRace() == Race::SHOGUN ) {
             if ( playerResult.state == fheroes2::AutoPlaytest::PlayerState::WINNER ) {
-                shogunWon = true;
+                shogunWon |= world.CheckKingdomWins( world.GetKingdom( playerResult.color ) ) != GameOver::COND_NONE;
             }
             else if ( playerResult.state == fheroes2::AutoPlaytest::PlayerState::LOSER ) {
                 shogunLost = true;
@@ -230,5 +232,37 @@ void Game::verifyShogunPlaythrough( const char * mapPath )
     }
     require( shogunWon && shogunLost, "The playthrough needs a Shogun winner and a Shogun loser" );
     std::cout << "Shogun victory and defeat confirmed by AI playthrough on day " << world.CountDay() << '\n';
+}
+
+void Game::verifyShogunRegression( const char * mp2Path, const char * nativeMapPath, const char * savePath )
+{
+    Settings & settings = Settings::Get();
+    settings.SetGameType( TYPE_STANDARD );
+    Players & players = settings.GetPlayers();
+
+    const auto verifyOriginalRaces = [&players]() {
+        require( players.size() > 0 && std::none_of( players.begin(), players.end(), []( const Player * player ) {
+                     return ( player->GetRace() & Race::SHOGUN ) != 0;
+                 } ),
+                 "Shogun leaked into an original game" );
+    };
+
+    Maps::FileInfo map;
+    require( map.readMP2Map( mp2Path, false ), "Unable to read the original MP2 map" );
+    settings.setCurrentMapInfo( map );
+    players.Init( map );
+    players.SetStartGame();
+    require( world.LoadMapMP2( mp2Path, map.version == GameVersion::SUCCESSION_WARS ), "Unable to start the original MP2 map" );
+    verifyOriginalRaces();
+
+    require( map.readResurrectionMap( nativeMapPath, false, fheroes2::getCurrentLanguage() ), "Unable to read the existing .fh2m map" );
+    settings.setCurrentMapInfo( map );
+    players.Init( map );
+    players.SetStartGame();
+    require( world.loadResurrectionMap( nativeMapPath ), "Unable to start the existing .fh2m map" );
+    verifyOriginalRaces();
+
+    require( Load( savePath ) == fheroes2::GameMode::START_GAME, "Unable to load the existing save" );
+    verifyOriginalRaces();
 }
 #endif

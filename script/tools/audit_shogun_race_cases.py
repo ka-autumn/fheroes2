@@ -33,7 +33,7 @@ LITERALS_AND_COMMENTS = re.compile(
     r'|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|//[^\n]*|/\*.*?\*/',
     re.DOTALL,
 )
-RACE_CASE = r"\bcase\s+(?:(?:::)?Race\s*::\s*)?(?P<race>KNGT|BARB|SORC|WRLK|WZRD|NECR|SHOGUN)\s*:"
+RACE_CASE = r"\bcase\s+(?:(?:::\s*)?Race\s*::\s*)?(?P<race>KNGT|BARB|SORC|WRLK|WZRD|NECR|SHOGUN)\s*:"
 TOKENS = re.compile(r"\bswitch\b|" + RACE_CASE + r"|[(){}]")
 EXEMPT_SWITCHES = {
     (
@@ -90,7 +90,7 @@ def main() -> int:
         if path.suffix not in (".cpp", ".h"):
             continue
         source = path.read_text(encoding="utf-8")
-        if re.search(RACE_CASE, source) is None:
+        if "switch" not in source or "case" not in source:
             continue
         name = path.relative_to(SOURCE_ROOT).as_posix()
         for selector, line, races in race_switches(source):

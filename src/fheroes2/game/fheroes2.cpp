@@ -100,6 +100,10 @@ int main( int argc, char ** argv )
             Game::verifyShogunPlaythrough( argv[2] );
             return EXIT_SUCCESS;
         }
+        if ( argc == 5 && std::strcmp( argv[1], "--test-shogun-regression" ) == 0 ) {
+            Game::verifyShogunRegression( argv[2], argv[3], argv[4] );
+            return EXIT_SUCCESS;
+        }
 #endif
 
         try {

@@ -26,5 +26,6 @@ namespace Game
     void verifyShogunRace();
     void verifyShogunMap( const char * mapPath, const char * savePath );
     void verifyShogunPlaythrough( const char * mapPath );
+    void verifyShogunRegression( const char * mp2Path, const char * nativeMapPath, const char * savePath );
 }
 #endif
