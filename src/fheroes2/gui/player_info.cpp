@@ -315,7 +315,7 @@ bool Interface::PlayersInfo::QueueEventProcessing()
     if ( le.isMouseWheelUp() ) {
         Player * player = GetFromClassClick( le.getMouseCursorPos() );
         if ( player != nullptr && conf.getCurrentMapInfo().AllowChangeRace( player->GetColor() ) ) {
-            player->SetRace( Race::getPreviousRace( player->GetRace() ) );
+            player->SetRace( Race::getPreviousRace( player->GetRace(), conf.getCurrentMapInfo().version != GameVersion::RESURRECTION ) );
 
             return true;
         }
@@ -326,7 +326,7 @@ bool Interface::PlayersInfo::QueueEventProcessing()
     if ( le.isMouseWheelDown() ) {
         Player * player = GetFromClassClick( le.getMouseCursorPos() );
         if ( player != nullptr && conf.getCurrentMapInfo().AllowChangeRace( player->GetColor() ) ) {
-            player->SetRace( Race::getNextRace( player->GetRace() ) );
+            player->SetRace( Race::getNextRace( player->GetRace(), conf.getCurrentMapInfo().version != GameVersion::RESURRECTION ) );
 
             return true;
         }
@@ -397,7 +397,7 @@ bool Interface::PlayersInfo::QueueEventProcessing()
 
     clickedPlayer = GetFromClassClick( le.getMouseCursorPos() );
     if ( clickedPlayer != nullptr && conf.getCurrentMapInfo().AllowChangeRace( clickedPlayer->GetColor() ) ) {
-        clickedPlayer->SetRace( Race::getNextRace( clickedPlayer->GetRace() ) );
+        clickedPlayer->SetRace( Race::getNextRace( clickedPlayer->GetRace(), conf.getCurrentMapInfo().version != GameVersion::RESURRECTION ) );
 
         return true;
     }

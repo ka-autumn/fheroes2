@@ -45,6 +45,7 @@ namespace
     {
         switch ( race ) {
         case Race::KNGT:
+        case Race::SHOGUN:
             return ICN::PORT0090;
         case Race::BARB:
             return ICN::PORT0091;
@@ -65,6 +66,7 @@ namespace
     {
         switch ( race ) {
         case Race::KNGT:
+        case Race::SHOGUN:
             return { 43, 9 };
         case Race::BARB:
             return { 42, 8 };
@@ -217,6 +219,7 @@ fheroes2::Sprite Captain::GetPortrait( const PortraitType type ) const
     case PORT_SMALL:
         switch ( GetRace() ) {
         case Race::KNGT:
+        case Race::SHOGUN:
             return Assets::getImage( ICN::MINICAPT, 0 );
         case Race::BARB:
             return Assets::getImage( ICN::MINICAPT, 1 );

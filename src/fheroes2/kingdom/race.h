@@ -38,7 +38,8 @@ namespace Race
         NECR = 0x20,
         MULT = 0x40,
         RAND = 0x80,
-        ALL = KNGT | BARB | SORC | WRLK | WZRD | NECR
+        SHOGUN = 0x100,
+        ALL = KNGT | BARB | SORC | WRLK | WZRD | NECR | SHOGUN
     };
 
     const char * String( int race );
@@ -49,8 +50,8 @@ namespace Race
 
     uint32_t getRaceIcnIndex( const int race, const bool isActivePlayer );
 
-    int getNextRace( const int race );
-    int getPreviousRace( const int race );
+    int getNextRace( const int race, bool includeShogun = false );
+    int getPreviousRace( const int race, bool includeShogun = false );
 
     bool isMagicalRace( const int race );
     bool isEvilRace( const int race );

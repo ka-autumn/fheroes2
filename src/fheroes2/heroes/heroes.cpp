@@ -125,6 +125,7 @@ namespace
     {
         switch ( race ) {
         case Race::KNGT:
+        case Race::SHOGUN:
             return { Heroes::LORDKILBURN, Heroes::DIMITRY };
         case Race::BARB:
             return { Heroes::THUNDAX, Heroes::ATLAS };
@@ -2373,7 +2374,7 @@ Heroes * AllHeroes::GetHeroForHire( const int race, const int heroIDToIgnore ) c
     };
 
     // First, try to find a free hero of the specified race (avoiding customized heroes, as well as heroes with non-unique portraits)
-    fillHeroesForHire( race, true );
+    fillHeroesForHire( race == Race::SHOGUN ? Race::KNGT : race, true );
 
     // If no suitable heroes were found, then try to find a free hero of any race (avoiding customized heroes, as well as heroes with non-unique portraits)
     if ( heroesForHire.empty() && race != Race::NONE ) {

@@ -436,6 +436,7 @@ void Castle::_postLoad()
     // Fix dwelling upgrades dependent from race. (For random race towns.)
     switch ( _race ) {
     case Race::KNGT:
+    case Race::SHOGUN:
         _constructedBuildings &= ~DWELLING_UPGRADE7;
         break;
     case Race::BARB:
@@ -713,7 +714,7 @@ double Castle::getVisitValue( const Heroes & hero ) const
     for ( size_t i = 0; i < futureArmy.Size(); ++i ) {
         Troop * troop = futureArmy.GetTroop( i );
         if ( troop != nullptr && troop->isValid() && troop->isAllowUpgrade() ) {
-            if ( GetRace() != troop->GetRace() ) {
+            if ( !isNativeMonster( *troop ) ) {
                 continue;
             }
 
@@ -1099,7 +1100,7 @@ bool Castle::RecruitMonster( const Troop & troop, bool showDialog )
 uint32_t Castle::getRecruitLimit( const Monster & monster, const Funds & budget ) const
 {
     // validate that monster is from the current castle
-    if ( monster.GetRace() != _race )
+    if ( !isNativeMonster( monster ) )
         return 0;
 
     const uint32_t available = getMonstersInDwelling( monster.GetDwelling() );
@@ -1385,6 +1386,7 @@ void Castle::DrawImageCastle( const fheroes2::Point & pt ) const
     // draw castle
     switch ( _race ) {
     case Race::KNGT:
+    case Race::SHOGUN:
         index = 0;
         break;
     case Race::BARB:
@@ -1437,6 +1439,7 @@ int Castle::GetICNBoat( const int race )
     case Race::BARB:
         return ICN::TWNBBOAT;
     case Race::KNGT:
+    case Race::SHOGUN:
         return ICN::TWNKBOAT;
     case Race::NECR:
         return ICN::TWNNBOAT;
@@ -1514,7 +1517,7 @@ int Castle::GetICNBuilding( const uint32_t buildingType, const int race )
             break;
         }
     }
-    else if ( Race::KNGT == race ) {
+    else if ( Race::KNGT == race || Race::SHOGUN == race ) {
         switch ( buildingType ) {
         case BUILD_CASTLE:
             return ICN::TWNKCSTL;

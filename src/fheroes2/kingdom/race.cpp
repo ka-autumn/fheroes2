@@ -32,6 +32,8 @@ const char * Race::String( int race )
     switch ( race ) {
     case Race::KNGT:
         return _( "Knight" );
+    case Race::SHOGUN:
+        return _( "Shogun" );
     case Race::BARB:
         return _( "Barbarian" );
     case Race::SORC:
@@ -62,6 +64,8 @@ const char * Race::DoubleLinedString( int race )
     switch ( race ) {
     case Race::KNGT:
         return _( "doubleLined|Knight" );
+    case Race::SHOGUN:
+        return String( race );
     case Race::BARB:
         return _( "doubleLined|Barbarian" );
     case Race::SORC:
@@ -111,6 +115,7 @@ bool Race::isMagicalRace( const int race )
 {
     switch ( race ) {
     case KNGT:
+    case SHOGUN:
     case BARB:
         return false;
     case SORC:
@@ -134,6 +139,7 @@ bool Race::isEvilRace( const int race )
     case NECR:
         return true;
     case KNGT:
+    case SHOGUN:
     case SORC:
     case WZRD:
     case MULT:
@@ -177,6 +183,7 @@ uint32_t Race::getRaceIcnIndex( const int race, const bool isActivePlayer )
 {
     switch ( race ) {
     case Race::KNGT:
+    case Race::SHOGUN:
         return isActivePlayer ? 51 : 70;
     case Race::BARB:
         return isActivePlayer ? 52 : 71;
@@ -201,7 +208,7 @@ uint32_t Race::getRaceIcnIndex( const int race, const bool isActivePlayer )
     return 58;
 }
 
-int Race::getNextRace( const int race )
+int Race::getNextRace( const int race, const bool includeShogun )
 {
     switch ( race ) {
     case Race::KNGT:
@@ -215,6 +222,8 @@ int Race::getNextRace( const int race )
     case Race::WZRD:
         return Race::NECR;
     case Race::NECR:
+        return includeShogun ? Race::SHOGUN : Race::RAND;
+    case Race::SHOGUN:
         return Race::RAND;
     case Race::RAND:
         return Race::KNGT;
@@ -226,7 +235,7 @@ int Race::getNextRace( const int race )
     return Race::NONE;
 }
 
-int Race::getPreviousRace( const int race )
+int Race::getPreviousRace( const int race, const bool includeShogun )
 {
     switch ( race ) {
     case Race::KNGT:
@@ -242,6 +251,8 @@ int Race::getPreviousRace( const int race )
     case Race::NECR:
         return Race::WZRD;
     case Race::RAND:
+        return includeShogun ? Race::SHOGUN : Race::NECR;
+    case Race::SHOGUN:
         return Race::NECR;
     default:
         // Did you add a new race? Add the logic above

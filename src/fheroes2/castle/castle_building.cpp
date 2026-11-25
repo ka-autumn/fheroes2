@@ -45,6 +45,7 @@ namespace
     {
         switch ( race ) {
         case Race::KNGT:
+        case Race::SHOGUN:
             return ICN::TOWNBKG0;
         case Race::BARB:
             return ICN::TOWNBKG1;
@@ -225,7 +226,7 @@ namespace
         fheroes2::drawCastleDialogBuilding( icn, index, castle, offset, roi, alpha );
 
         // Special case: Knight castle's flags are overlapped by Right Turret so we need to draw flags after drawing the Turret.
-        const bool knightCastleCase = ( race == Race::KNGT && isBuildingFullyBuilt( castle, BUILD_RIGHTTURRET, buildingCurrentlyUnderConstruction )
+        const bool knightCastleCase = ( ( race == Race::KNGT || race == Race::SHOGUN ) && isBuildingFullyBuilt( castle, BUILD_RIGHTTURRET, buildingCurrentlyUnderConstruction )
                                         && isBuildingFullyBuilt( castle, BUILD_CASTLE, buildingCurrentlyUnderConstruction ) );
         if ( knightCastleCase && building == BUILD_CASTLE ) {
             // Do not draw flags.
@@ -304,7 +305,7 @@ namespace
                     }
                 }
             }
-            else if ( castleRace == Race::KNGT && !isBuildingFullyBuilt( castle, BUILD_CASTLE, buildingCurrentlyUnderConstruction ) ) {
+            else if ( ( castleRace == Race::KNGT || castleRace == Race::SHOGUN ) && !isBuildingFullyBuilt( castle, BUILD_CASTLE, buildingCurrentlyUnderConstruction ) ) {
                 const fheroes2::Sprite & rightFarm = Assets::getImage( ICN::KNIGHT_CASTLE_RIGHT_FARM, 0 );
                 const fheroes2::Sprite & leftFarm = Assets::getImage( ICN::KNIGHT_CASTLE_LEFT_FARM, 0 );
                 fheroes2::drawCastleDialogBuilding( ICN::KNIGHT_CASTLE_LEFT_FARM, 0, castle, { offset.x + rightFarm.x() - leftFarm.width(), offset.y + rightFarm.y() },
@@ -365,6 +366,7 @@ namespace
 
             switch ( castleRace ) {
             case Race::KNGT:
+            case Race::SHOGUN:
                 bayIcnId = ICN::TWNKEXT0;
                 break;
             case Race::BARB:
