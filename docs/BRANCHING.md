@@ -15,7 +15,7 @@
          ja-localized    日本語版(ja-engine＋翻訳データ)。ビルドして遊ぶ対象
             │
             ▼
-         ja-extended     日本語版＋独自要素(勇者、ユニット)。着手するときに作成する
+         ja-extended     日本語版＋独自要素(種族、勇者、ユニット)
 ```
 
 変更は上から下へだけ流す。下のブランチの内容を上のブランチへ取り込まない。
@@ -26,9 +26,10 @@
 |---|---|
 | 日本語の表示や翻訳の読み込みに関わるC++のコード、ビルド設定、スクリプト | `ja-engine` |
 | 上記の仕組みやブランチ運用の文書(`docs/`) | `ja-engine` |
-| `files/lang/ja.po` | `ja-localized` |
+| 本家の文言に対応する `files/lang/ja.po` の訳 | `ja-localized` |
+| 拡張専用の文言に対応する `files/lang/ja.po` の訳 | `ja-extended` |
 | `files/lang/ja.map-*.tsv` | `ja-localized` |
-| 勇者やユニットなど、ゲームの内容を変更するコードとデータ | `ja-extended` |
+| 種族や勇者、ユニットなど、ゲームの内容を変更するコードとデータ | `ja-extended` |
 
 仕組みと翻訳データの両方が必要な作業は、先にコードを`ja-engine`へ入れて`ja-localized`へ流し、
 その後に翻訳データを`ja-localized`へ入れる。
@@ -75,7 +76,7 @@ git push origin master
 
 # 2. ja-engineへ取り込む。衝突はここで解消する
 git switch ja-engine
-git merge master
+git merge --no-ff master
 # ビルドして、起動と日本語の表示を確認する
 git push origin ja-engine
 
@@ -84,12 +85,20 @@ git switch ja-localized
 git merge --no-ff ja-engine
 # ビルドして、起動と日本語の表示を確認する
 git push origin ja-localized
+
+# 4. ja-extendedへ取り込む
+git switch ja-extended
+git merge --no-ff ja-localized
+python script/tools/audit_shogun_race_cases.py
+# ビルドして、起動と将軍の日本語表示を確認する
+git push origin ja-extended
 ```
 
 * `upstream`は本家(`https://github.com/ihhub/fheroes2.git`)を指すリモートである。
 * `master`で`--ff-only`が失敗した場合は、`master`に開発者のコミットが入っている。取り込みを止めて原因を調べる。
 * 本家を`ja-localized`や`ja-extended`へ直接取り込まない。
 * 取り込みにrebaseを使わない。
+* 検査が種族の分岐を報告した場合は、将軍の処理を追加するか、元のマップ形式などの理由で対象外かを確認してから再実行する。
 * 本家が文言を変更した場合は、取り込んだ後に`work/*`を切り、`ja.po`を新しい文言へ追従させる。
 
 ## 本家へPull Requestを提出する
