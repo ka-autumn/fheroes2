@@ -1,9 +1,6 @@
 /***************************************************************************
  *   fheroes2: https://github.com/ihhub/fheroes2                           *
- *   Copyright (C) 2019 - 2025                                             *
- *                                                                         *
- *   Free Heroes2 Engine: http://sourceforge.net/projects/fheroes2         *
- *   Copyright (C) 2009 by Andrey Afletdinov <fheroes2@gmail.com>          *
+ *   Copyright (C) 2026                                                    *
  *                                                                         *
  *   This program is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
@@ -25,14 +22,17 @@
 
 #include "game_shogun_test.h"
 
+#include <algorithm>
 #include <array>
 #include <cstring>
+#include <iostream>
 #include <stdexcept>
 
 #include "buildinginfo.h"
 #include "castle.h"
 #include "castle_building_info.h"
 #include "game.h"
+#include "game_auto_playtest.h"
 #include "game_io.h"
 #include "game_static.h"
 #include "heroes.h"
@@ -131,6 +131,35 @@ namespace
             require( !save.fail() && loadedPlayer.GetRace() == race && loadedCastle.GetRace() == race, "Player or castle race was lost in the save stream" );
         }
     }
+
+    PlayerColor startShogunMap( const char * mapPath, const bool allSelectablePlayers )
+    {
+        Maps::FileInfo map;
+        require( map.readMP2Map( mapPath, false ), "Unable to read the MP2 test map" );
+
+        Settings & settings = Settings::Get();
+        settings.SetGameType( Game::TYPE_STANDARD );
+        settings.setCurrentMapInfo( map );
+        Players & players = settings.GetPlayers();
+        players.Init( map );
+
+        PlayerColor firstShogun = PlayerColor::NONE;
+        for ( Player * player : players ) {
+            if ( map.AllowChangeRace( player->GetColor() ) ) {
+                player->SetRace( Race::SHOGUN );
+                if ( firstShogun == PlayerColor::NONE ) {
+                    firstShogun = player->GetColor();
+                }
+                if ( !allSelectablePlayers ) {
+                    break;
+                }
+            }
+        }
+        require( firstShogun != PlayerColor::NONE, "The test map needs a player with selectable race" );
+        players.SetStartGame();
+        require( world.LoadMapMP2( mapPath, map.version == GameVersion::SUCCESSION_WARS ), "Unable to start the MP2 test map" );
+        return firstShogun;
+    }
 }
 
 void Game::verifyShogunRace()
@@ -142,43 +171,64 @@ void Game::verifyShogunRace()
 
 void Game::verifyShogunMap( const char * mapPath, const char * savePath )
 {
-    Maps::FileInfo map;
-    require( map.readMP2Map( mapPath, false ), "Unable to read the MP2 test map" );
-
-    Settings & settings = Settings::Get();
-    settings.SetGameType( TYPE_STANDARD );
-    settings.setCurrentMapInfo( map );
-    Players & players = settings.GetPlayers();
-    players.Init( map );
-
-    PlayerColor shogunColor = PlayerColor::NONE;
-    for ( Player * player : players ) {
-        if ( !map.AllowChangeRace( player->GetColor() ) ) {
-            continue;
-        }
-        player->SetRace( Race::SHOGUN );
-        shogunColor = player->GetColor();
-        break;
-    }
-    require( shogunColor != PlayerColor::NONE, "The test map needs a player with selectable race" );
-    players.SetStartGame();
-    require( world.LoadMapMP2( mapPath, map.version == GameVersion::SUCCESSION_WARS ), "Unable to start the MP2 test map" );
-
+    const PlayerColor shogunColor = startShogunMap( mapPath, false );
     Kingdom & kingdom = world.GetKingdom( shogunColor );
-    Castle * castle = kingdom.GetCastles().GetFirstCastle();
-    require( kingdom.GetRace() == Race::SHOGUN && castle && castle->GetRace() == Race::SHOGUN, "A random MP2 castle did not become Shogun" );
+    const VecCastles & castles = kingdom.GetCastles();
+    const auto castleIt = std::find_if( castles.begin(), castles.end(), []( const Castle * castle ) {
+        return castle->GetRace() == Race::SHOGUN && castle->AllowBuyHero();
+    } );
+    require( kingdom.GetRace() == Race::SHOGUN && castleIt != castles.end(), "The test map needs a Shogun castle with room to recruit" );
+    Castle & castle = **castleIt;
+    const int32_t castleIndex = castle.GetIndex();
 
-    const int32_t castleIndex = castle->GetIndex();
-    require( castle->GetArmy().isValid() || castle->isBuild( DWELLING_MONSTER1 ), "The Shogun test castle has no garrison or dwelling" );
-    Heroes * hero = world.GetHeroForHire( Race::SHOGUN );
-    require( hero && hero->GetRace() == Race::KNGT, "The Shogun player did not receive a Knight recruitment candidate" );
+    Heroes * hero = castle.RecruitHero( world.GetHeroForHire( Race::SHOGUN ) );
+    require( hero && hero->GetRace() == Race::KNGT && hero->GetColor() == shogunColor, "The Shogun castle could not recruit a Knight hero" );
+    const int heroId = hero->GetID();
+    const int32_t heroIndex = hero->GetIndex();
 
     require( Save( savePath ), "The Shogun game did not save" );
     require( Load( savePath ) == fheroes2::GameMode::START_GAME, "The Shogun save did not load" );
 
     const Kingdom & loadedKingdom = world.GetKingdom( shogunColor );
-    const Castle * loadedCastle = loadedKingdom.GetCastles().GetFirstCastle();
-    require( loadedKingdom.GetRace() == Race::SHOGUN && loadedCastle && loadedCastle->GetRace() == Race::SHOGUN && loadedCastle->GetIndex() == castleIndex,
+    const VecCastles & loadedCastles = loadedKingdom.GetCastles();
+    require( loadedKingdom.GetRace() == Race::SHOGUN && std::any_of( loadedCastles.begin(), loadedCastles.end(), [castleIndex]( const Castle * loadedCastle ) {
+                 return loadedCastle->GetIndex() == castleIndex && loadedCastle->GetRace() == Race::SHOGUN;
+             } ),
              "The Shogun castle or player did not survive save and load" );
+    const Heroes * loadedHero = world.GetHeroes( heroId );
+    require( loadedHero && loadedHero->GetColor() == shogunColor && loadedHero->GetRace() == Race::KNGT && loadedHero->GetIndex() == heroIndex,
+             "The recruited Knight hero did not survive save and load" );
+}
+
+void Game::verifyShogunPlaythrough( const char * mapPath )
+{
+    startShogunMap( mapPath, true );
+
+    Settings & settings = Settings::Get();
+    settings.SetGameType( TYPE_AUTO_PLAYTEST );
+    settings.SetAIMoveSpeed( 0 );
+
+    auto & playtest = fheroes2::AutoPlaytest::instance();
+    playtest.reset( settings.GetPlayers().GetColors() );
+    playtest.enableAnimation( false );
+    playtest.enableSounds( false );
+
+    StartGame();
+
+    bool shogunWon = false;
+    bool shogunLost = false;
+    for ( const auto & playerResult : playtest.getResults().back() ) {
+        const Player * player = Players::Get( playerResult.color );
+        if ( player && player->GetRace() == Race::SHOGUN ) {
+            if ( playerResult.state == fheroes2::AutoPlaytest::PlayerState::WINNER ) {
+                shogunWon = true;
+            }
+            else if ( playerResult.state == fheroes2::AutoPlaytest::PlayerState::LOSER ) {
+                shogunLost = true;
+            }
+        }
+    }
+    require( shogunWon && shogunLost, "The playthrough needs a Shogun winner and a Shogun loser" );
+    std::cout << "Shogun victory and defeat confirmed by AI playthrough on day " << world.CountDay() << '\n';
 }
 #endif

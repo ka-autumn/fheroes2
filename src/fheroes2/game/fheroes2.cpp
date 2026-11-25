@@ -96,6 +96,10 @@ int main( int argc, char ** argv )
             Game::verifyShogunMap( argv[2], argv[3] );
             return EXIT_SUCCESS;
         }
+        if ( argc == 3 && std::strcmp( argv[1], "--test-shogun-playthrough" ) == 0 ) {
+            Game::verifyShogunPlaythrough( argv[2] );
+            return EXIT_SUCCESS;
+        }
 #endif
 
         try {

@@ -1,4 +1,24 @@
 #!/usr/bin/env python3
+
+###########################################################################
+#   fheroes2: https://github.com/ihhub/fheroes2                           #
+#   Copyright (C) 2026                                                    #
+#                                                                         #
+#   This program is free software; you can redistribute it and/or modify  #
+#   it under the terms of the GNU General Public License as published by  #
+#   the Free Software Foundation; either version 2 of the License, or     #
+#   (at your option) any later version.                                   #
+#                                                                         #
+#   This program is distributed in the hope that it will be useful,       #
+#   but WITHOUT ANY WARRANTY; without even the implied warranty of        #
+#   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the         #
+#   GNU General Public License for more details.                          #
+#                                                                         #
+#   You should have received a copy of the GNU General Public License     #
+#   along with this program; if not, write to the                         #
+#   Free Software Foundation, Inc.,                                       #
+#   59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.             #
+###########################################################################
 """Audit Shogun coverage in C++ switches that have cases for the original races."""
 
 import re
@@ -8,14 +28,13 @@ from pathlib import Path
 SOURCE_ROOT = Path(__file__).resolve().parents[2] / "src" / "fheroes2"
 ORIGINAL_RACES = frozenset(("KNGT", "BARB", "SORC", "WRLK", "WZRD", "NECR"))
 LITERALS_AND_COMMENTS = re.compile(
-    r'R"(?P<delimiter>[^()\\\s]{0,16})\(.*?\)(?P=delimiter)"'
+    r"(?<![\w.])(?:\d|\.\d)(?:[eEpP][+-]|[\w.]|'(?=[\w]))*"
+    r'|R"(?P<delimiter>[^()\\\s]{0,16})\(.*?\)(?P=delimiter)"'
     r'|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|//[^\n]*|/\*.*?\*/',
     re.DOTALL,
 )
-TOKENS = re.compile(
-    r"\bswitch\b|\bcase\s+(?:Race\s*::\s*)?"
-    r"(?P<race>KNGT|BARB|SORC|WRLK|WZRD|NECR|SHOGUN)\s*:|[(){}]"
-)
+RACE_CASE = r"\bcase\s+(?:(?:::)?Race\s*::\s*)?(?P<race>KNGT|BARB|SORC|WRLK|WZRD|NECR|SHOGUN)\s*:"
+TOKENS = re.compile(r"\bswitch\b|" + RACE_CASE + r"|[(){}]")
 EXEMPT_SWITCHES = {
     (
         "editor/editor_map_specs_window.cpp",
@@ -71,7 +90,7 @@ def main() -> int:
         if path.suffix not in (".cpp", ".h"):
             continue
         source = path.read_text(encoding="utf-8")
-        if re.search(r"\bcase\s+(?:Race\s*::\s*)?(?:KNGT|BARB|SORC|WRLK|WZRD|NECR|SHOGUN)\b", source) is None:
+        if re.search(RACE_CASE, source) is None:
             continue
         name = path.relative_to(SOURCE_ROOT).as_posix()
         for selector, line, races in race_switches(source):
