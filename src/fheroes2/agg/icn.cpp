@@ -887,6 +887,7 @@ int ICN::getCaptainIcnId( const int race )
     case Race::BARB:
         return CSTLCAPB;
     case Race::KNGT:
+    case Race::SHOGUN:
         return CSTLCAPK;
     case Race::NECR:
         return CSTLCAPN;
@@ -909,6 +910,7 @@ int ICN::getBuildingIcnId( const int race )
     case Race::BARB:
         return CSTLBARB;
     case Race::KNGT:
+    case Race::SHOGUN:
         return CSTLKNGT;
     case Race::NECR:
         return CSTLNECR;
@@ -931,6 +933,7 @@ int ICN::getCastleIcnId( const int race )
     case Race::BARB:
         return CASTLEB;
     case Race::KNGT:
+    case Race::SHOGUN:
         return CASTLEK;
     case Race::NECR:
         return CASTLEN;

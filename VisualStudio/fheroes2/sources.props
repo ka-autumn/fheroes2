@@ -148,6 +148,7 @@
     <ClCompile Include="src\fheroes2\game\game_newgame.cpp" />
     <ClCompile Include="src\fheroes2\game\game_over.cpp" />
     <ClCompile Include="src\fheroes2\game\game_scenarioinfo.cpp" />
+    <ClCompile Include="src\fheroes2\game\game_shogun_test.cpp" />
     <ClCompile Include="src\fheroes2\game\game_startgame.cpp" />
     <ClCompile Include="src\fheroes2\game\game_static.cpp" />
     <ClCompile Include="src\fheroes2\game\game_string.cpp" />

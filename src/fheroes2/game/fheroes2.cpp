@@ -22,6 +22,7 @@
  ***************************************************************************/
 
 #include <cstdlib>
+#include <cstring>
 #include <exception>
 #include <iostream>
 #include <memory>
@@ -51,6 +52,7 @@
 #include "game.h"
 #include "game_init.h"
 #include "game_invalid_assets.h"
+#include "game_shogun_test.h"
 #include "logging.h"
 
 int main( int argc, char ** argv )
@@ -65,6 +67,13 @@ int main( int argc, char ** argv )
 #endif
 
     try {
+#if defined( WITH_DEBUG )
+        if ( argc == 2 && std::strcmp( argv[1], "--test-shogun-race" ) == 0 ) {
+            Game::verifyShogunRace();
+            return EXIT_SUCCESS;
+        }
+#endif
+
         auto hardwareComponent = Game::createHardwareComponent();
 
         Game::initLogging();
@@ -81,6 +90,21 @@ int main( int argc, char ** argv )
         Game::initEventHandler();
         Game::initAnimation();
         Game::initHotKeys();
+
+#if defined( WITH_DEBUG )
+        if ( argc == 4 && std::strcmp( argv[1], "--test-shogun-map" ) == 0 ) {
+            Game::verifyShogunMap( argv[2], argv[3] );
+            return EXIT_SUCCESS;
+        }
+        if ( argc == 3 && std::strcmp( argv[1], "--test-shogun-playthrough" ) == 0 ) {
+            Game::verifyShogunPlaythrough( argv[2] );
+            return EXIT_SUCCESS;
+        }
+        if ( argc == 5 && std::strcmp( argv[1], "--test-shogun-regression" ) == 0 ) {
+            Game::verifyShogunRegression( argv[2], argv[3], argv[4] );
+            return EXIT_SUCCESS;
+        }
+#endif
 
         try {
             Game::runMainGameLoop();

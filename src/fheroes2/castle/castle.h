@@ -234,7 +234,7 @@ public:
 
     bool isFortificationBuilt() const
     {
-        return _race == Race::KNGT && isBuild( BUILD_SPEC );
+        return ( _race == Race::KNGT || _race == Race::SHOGUN ) && isBuild( BUILD_SPEC );
     }
 
     const Army & GetArmy() const
@@ -268,6 +268,11 @@ public:
 
     // Returns true in case of successful recruitment.
     bool RecruitMonster( const Troop & troop, bool showDialog = true );
+
+    bool isNativeMonster( const Monster & monster ) const
+    {
+        return monster.GetRace() == _race || ( _race == Race::SHOGUN && monster.GetRace() == Race::KNGT );
+    }
 
     uint32_t getRecruitLimit( const Monster & monster, const Funds & budget ) const;
 

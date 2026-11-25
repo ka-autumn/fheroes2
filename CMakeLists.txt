@@ -96,6 +96,11 @@ file(
 
 add_subdirectory(src)
 
+if(CMAKE_BUILD_TYPE STREQUAL "Debug" OR CMAKE_CONFIGURATION_TYPES)
+	enable_testing()
+	add_test(NAME shogun_race COMMAND fheroes2 --test-shogun-race CONFIGURATIONS Debug)
+endif()
+
 set(FHEROES2_FONT_FILES)
 if(EXISTS "${CMAKE_SOURCE_DIR}/files/fonts")
 	file(
