@@ -661,6 +661,7 @@ Monster::LevelType Monster::GetRandomUnitLevel() const
     case AIR_ELEMENT:
     case FIRE_ELEMENT:
     case WATER_ELEMENT:
+    case SAMURAI:
     case RANDOM_MONSTER_LEVEL_3:
         return LevelType::LEVEL_3;
 
@@ -836,6 +837,10 @@ const char * Monster::getRandomRaceMonstersName( const uint32_t building )
 
 int32_t Monster::ICNMonh() const
 {
+    if ( id == SAMURAI ) {
+        return ICN::MONH_SAMURAI;
+    }
+
     return id >= PEASANT && id <= WATER_ELEMENT ? ICN::MONH0000 + id - PEASANT : ICN::UNKNOWN;
 }
 

@@ -1,0 +1,32 @@
+# Animation definition of the Samurai.
+# See docs/EXTENSION_MONSTERS.md for the meaning of each line.
+# The numbers of animation lines are the numbers of "samurai_battle_NNN" images.
+
+# Positions of the feet within the images: x y.
+battle_foot 50 85
+map_foot 25 38
+portrait_foot 30 70
+
+# Required animations.
+static 0
+move 1 2 3 4 5 6
+attack_top 7 8
+attack_front 9 10
+attack_bottom 11 12
+wince 13
+death 14 15 16 17
+
+# Optional animations.
+attack_top_end 7
+attack_front_end 9
+attack_bottom_end 11
+wince_end 0
+
+# Optional idle animations: priority, then frames. Up to 5 lines. Priorities should add up to 1.
+idle 1 18 19 19 18
+
+# Optional settings.
+idle_delay 4000
+move_speed 465
+eye 0 -50
+troop_count_offset 4 6

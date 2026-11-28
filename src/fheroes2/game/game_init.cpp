@@ -36,6 +36,7 @@
 #include "dir.h"
 #include "embedded_image.h"
 #include "exception.h"
+#include "extension_monsters.h"
 #include "game_assets.h"
 #include "game_delays.h"
 #include "game_exit.h"
@@ -160,6 +161,8 @@ namespace
 
                 _h2dInitializer = std::make_unique<fheroes2::h2d::H2DInitializer>();
 
+                _extensionMonsterInitializer = std::make_unique<fheroes2::ExtensionMonsters::Initializer>();
+
                 // Verify that the font is present and it is not corrupted.
                 Assets::getImage( ICN::FONT, 0 );
             }
@@ -187,6 +190,7 @@ namespace
     private:
         std::unique_ptr<AGG::AGGInitializer> _aggInitializer;
         std::unique_ptr<fheroes2::h2d::H2DInitializer> _h2dInitializer;
+        std::unique_ptr<fheroes2::ExtensionMonsters::Initializer> _extensionMonsterInitializer;
     };
 }
 
