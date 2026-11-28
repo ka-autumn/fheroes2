@@ -91,8 +91,9 @@ class Canvas:
         path.write_bytes(b"BM" + struct.pack("<IHHI", offset + len(data), 0, 0, offset) + header + data)
 
 
-def draw_figure(canvas, foot, sword, legs=(-8, 4), lean=0, bob=0, mirrored=False, shadow=True):
-    """Draw a standing figure facing right. 'sword' is the position of the sword tip relative to the feet."""
+def draw_figure(canvas, foot, sword, legs=(-8, 4), lean=0, bob=0, mirrored=False, shadow=True, body=True, weapon=True):
+    """Draw a standing figure facing right. 'sword' is the position of the sword tip relative to the feet.
+    'body' and 'weapon' (the arm with the sword) can be drawn separately."""
     foot_x, foot_y = foot
     direction = -1 if mirrored else 1
 
@@ -100,19 +101,23 @@ def draw_figure(canvas, foot, sword, legs=(-8, 4), lean=0, bob=0, mirrored=False
         x = foot_x + left if not mirrored else foot_x - left - width
         canvas.rect(x, foot_y + top, width, height, color)
 
-    if shadow:
-        canvas.ellipse(foot_x + 3 * direction, foot_y - 2, 17, 4, SHADOW)
+    if body:
+        if shadow:
+            canvas.ellipse(foot_x + 3 * direction, foot_y - 2, 17, 4, SHADOW)
 
-    for leg in legs:
-        rect(leg, -18, 5, 17, LEGS)
+        for leg in legs:
+            rect(leg, -18, 5, 17, LEGS)
 
-    rect(-10 + lean, -40 + bob, 18, 23, ARMOR)
-    rect(-10 + lean, -29 + bob, 18, 3, GOLD)
-    rect(-13 + lean, -39 + bob, 5, 14, ARMOR_DARK)
-    rect(-6 + lean, -52 + bob, 11, 10, SKIN)
-    rect(-8 + lean, -56 + bob, 15, 5, HELMET)
-    rect(lean, -61 + bob, 2, 4, GOLD)
-    rect(2 + lean, -49 + bob, 2, 2, OUTLINE)
+        rect(-10 + lean, -40 + bob, 18, 23, ARMOR)
+        rect(-10 + lean, -29 + bob, 18, 3, GOLD)
+        rect(-13 + lean, -39 + bob, 5, 14, ARMOR_DARK)
+        rect(-6 + lean, -52 + bob, 11, 10, SKIN)
+        rect(-8 + lean, -56 + bob, 15, 5, HELMET)
+        rect(lean, -61 + bob, 2, 4, GOLD)
+        rect(2 + lean, -49 + bob, 2, 2, OUTLINE)
+
+    if not weapon:
+        return
 
     hand = (foot_x + (9 + lean) * direction, foot_y - 28 + bob)
     tip = (foot_x + sword[0] * direction, foot_y + sword[1])
@@ -196,8 +201,11 @@ def save_map_images():
 
     for frame_id, sword in enumerate(sword_positions):
         canvas = Canvas(100, 80)
-        # The last image is used when the attacker stands on the left side.
-        draw_figure(canvas, (50, 76), sword, mirrored=frame_id == 8)
+        # The first image holds the parts which don't move. The following six images hold only the moving parts, which are
+        # drawn over the first one. The last two images are complete figures. The very last one is used when the attacker
+        # stands on the left side.
+        is_overlay = 1 <= frame_id <= 6
+        draw_figure(canvas, (50, 76), sword, mirrored=frame_id == 8, body=not is_overlay, weapon=frame_id != 0)
         shrink(canvas).save(OUTPUT_DIR / f"samurai_map_{frame_id:03d}.bmp")
 
 
