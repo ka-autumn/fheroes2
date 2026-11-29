@@ -12,8 +12,17 @@
 | `files/extension/samurai/` | 素材の元ファイル(BMPとテキスト)。ここを編集する |
 | `files/data/ja_extended.h2d` | 元ファイルを1つにまとめたファイル。ゲームはこれだけを読み込む |
 
+`ja_extended.h2d`は、実行ファイルのフォルダの`files\data\`に、`resurrection.h2d`と並べて置く。
+環境変数`FHEROES2_DATA`などで指定した別の探索先に同じ名前のファイルがあると、そちらが先に読み込まれることがある。
+
 `ja_extended.h2d`が無い場合や、必要な画像が欠けている場合、定義に誤りがある場合は、ゲームは起動時に停止する。
-理由はログに出力される。
+このとき画面には、原作のデータが無い場合と同じ画像が表示される。原作のデータがあるのにこの画像が表示された場合は、
+ログで理由を確認する。Windowsのログは`%APPDATA%\fheroes2\fheroes2.log`である(環境変数`HOME`を設定している場合は
+`%HOME%\.fheroes2\fheroes2.log`)。ファイルが見つからない場合は、次の文が出力される。
+
+```text
+Invalid 'ja_extended.h2d' file: the file was not found.
+```
 
 ## 必要な画像
 
@@ -22,7 +31,7 @@
 | `samurai_battle_NNN.bmp` | 定義で参照する番号まで(仮の画像は20枚) | 戦闘、ユニットの情報の画面の動く絵 | 100×90の画像の中に、幅40・高さ65程度の人物 |
 | `samurai_map_000.bmp`～`008.bmp` | 9枚 | 冒険マップ | 50×40の画像の中に、高さ30程度の人物 |
 | `samurai_icon.bmp` | 1枚 | 部隊欄、ユニットの一覧、エディタの配置一覧 | 幅32以下・高さ34以下 |
-| `samurai_portrait.bmp` | 1枚 | 募集や情報の画面の肖像 | 幅90以下・高さ90以下 |
+| `samurai_portrait.bmp` | 1枚 | 情報の画面の肖像(城で雇えるようになった場合は募集の画面も) | 幅90以下・高さ90以下 |
 
 `NNN`は`000`から始まる3桁の番号で、途中の番号を飛ばせない。
 
@@ -109,7 +118,17 @@
 
 ## 差し替えて確認する手順
 
-1. ツールを含めてビルドする(CMakeに`-DENABLE_TOOLS=ON`を指定する)。`extractor`と`h2dmgr`が作成される。
+1. ツールを含めてビルドする。`extractor`と`h2dmgr`が作成される。次はNinjaを使う場合の例で、
+   Visual Studioの開発者用の端末で実行する。依存ライブラリの用意は[README_cmake.md](README_cmake.md)を参照する。
+
+   ```powershell
+   cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DENABLE_TOOLS=ON -DCMAKE_TOOLCHAIN_FILE="<vcpkgのフォルダ>\scripts\buildsystems\vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x64-windows
+   ```
+
+   ```powershell
+   cmake --build build
+   ```
+
 2. 原作のパレットを取り出す。取り出したファイルは原作のデータなので、コミットしない。
 
    ```powershell
@@ -127,13 +146,17 @@
    .\build\h2dmgr.exe combine files\data\ja_extended.h2d C:\temp\agg\HEROES2\kb.pal "files\extension\samurai\*.bmp" files\extension\samurai\samurai_anim.txt
    ```
 
-5. 実行ファイルが読み込む`files/data/`へ`ja_extended.h2d`をコピーし、ゲームを起動し直す。コードの変更と再ビルドは不要。
+5. 実行ファイルのフォルダの`files\data\`へ`ja_extended.h2d`をコピーし(「ファイルの置き場所」を参照)、
+   ゲームを起動し直す。コードの変更と再ビルドは不要。
 6. 次の画面で確認する。
    * エディタ: ユニットの配置一覧(アイコン)
    * 冒険マップ: 待機の動き、勇者が左右から攻撃する姿
    * 部隊欄: アイコン
    * ユニットの情報の画面: 肖像と動く絵
    * 戦闘: 静止、移動、上・正面・下への攻撃、被弾、死亡、待機。左右両方の向き
+
+   冒険マップで勇者を攻撃する姿(`007`・`008`)は、勇者が隣接すると直後に戦闘が始まるため、画面で捉えにくい。
+   自動テスト(ctestの`extension_monsters`)が確認するのは、9枚の読み込みと置き場所までで、左右の向きは確認しない。
 7. 元ファイルと`ja_extended.h2d`を一緒にコミットする。
 
 仮の画像は`script/tools/make_samurai_placeholder_images.py`で作成した。
@@ -154,3 +177,36 @@
    配置一覧は、一覧の番号+1がIDと一致する順に追加する。
 5. 部隊欄のアイコンは、2体目以降は原作の画像の末尾より後ろに追加される。
 6. 自動テスト(`--test-extension-monsters`)を更新する。
+
+## IDの方針と、本家の更新を取り込むときの注意
+
+拡張ユニットのIDは、本家のユニットの末尾に続けて取る(侍は72)。ユニットの定義を外部のデータから読む形へ変更する場合は、
+IDの付け方も見直す。
+
+本家がユニットを追加すると、取り込みで次の場所が衝突する。
+
+* `src/fheroes2/monster/monster.h`の`Monster::MonsterType`
+* `src/fheroes2/monster/monster_info.cpp`の5つの表
+* `src/fheroes2/maps/map_object_info.cpp`の`populateMonsters`(一覧の番号+1がIDと一致する順)
+
+衝突の解消のしかたは次の2つで、どちらも既存のマップ・セーブの一部が意図と違うユニットになる。どちらを選ぶかは、
+衝突したときに開発者が決定する。
+
+| 解消のしかた | 起きること |
+|---|---|
+| 本家のユニットを侍の後ろに置く | 本家で作成したマップ・セーブのID 72が、このフォークでは侍として読み込まれる |
+| 侍を後ろへ動かす | このフォークで作成した、侍を含むマップ・セーブの侍が、本家の追加したユニットに置き換わる |
+
+前者を選んでも、自動テストの`Monster::SAMURAI == 72`の確認は成功するので、この問題はテストでは検出されない。
+後者を選ぶ場合は、テストの値も更新する。
+
+取り込んだ後は、少なくともDebugビルドでctestの`extension_monsters`を実行する。
+
+## 侍を含むマップ・セーブを、侍の無いビルドで開いた場合
+
+侍を追加した変更を取り消した場合や、本家や`ja-localized`のビルドで開いた場合は、次のようになる見込みである。
+コードの調査による見込みで、実際のビルドでは確認していない。
+
+* マップ上に侍を配置したマップは、読み込みに失敗する。
+* 部隊にだけ侍を含むマップ・セーブは読み込めるが、侍は「不明なユニット」の扱いになる。リリース版では空の枠の扱い、
+  デバッグ版はassertで停止する見込みである。
