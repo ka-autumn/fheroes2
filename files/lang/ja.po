@@ -3515,6 +3515,9 @@ msgstr "秘宝の選択："
 msgid "There are no monsters to select from."
 msgstr "選択できるユニットはいません。"
 
+msgid "Select monster:"
+msgstr "ユニットの選択："
+
 msgid "Select Monster:"
 msgstr "ユニットの選択："
 
@@ -4055,9 +4058,6 @@ msgstr "選択したイベントを削除します。"
 msgid "Effects:"
 msgstr "効果:"
 
-msgid "Conditions:"
-msgstr "条件:"
-
 msgid "Cancel event after first visit"
 msgstr "イベントを1回限りにする"
 
@@ -4091,8 +4091,17 @@ msgstr "スキルの削除"
 msgid "Delete the Secondary Skill from the event."
 msgstr "イベントに設定したスキルを削除します。"
 
+msgid "Delete Monsters"
+msgstr "ユニットの削除"
+
+msgid "Delete the monsters from the event."
+msgstr "このイベントの報酬からユニットを外します。"
+
 msgid "No resources will be part of this event."
 msgstr "このイベントに含まれる資源はありません。"
+
+msgid "No monster will be given by the event."
+msgstr "このイベントではユニットが報酬として与えられません。"
 
 msgid "These resources will be a part of the event."
 msgstr "このイベントに含まれる資源です。"
@@ -5521,6 +5530,15 @@ msgstr "勇者の行動を開始"
 
 msgid "hotkey|cast adventure spell"
 msgstr "フィールド呪文を唱える"
+
+msgid "Sleep Mode"
+msgstr "睡眠中"
+
+msgid ""
+"The Hero is currently in sleep mode. When a Hero is in sleep mode, the "
+"player will not be reminded of any remaining movement points for this Hero "
+"when ending their turn."
+msgstr "この勇者は睡眠中です。ターンを終了するとき、この勇者の移動力が残っていても通知されません。"
 
 msgid "hotkey|put hero to sleep"
 msgstr "勇者を眠らせる"
@@ -7487,6 +7505,9 @@ msgid ""
 "The captain sighs. \"You don't have enough money, eh? You can't expect me to"
 " give my maps away for free!\""
 msgstr "船長はため息をついた。「黄金が足りないのか？ただで海図をやるわけにはいかんぞ！」"
+
+msgid "The monsters cannot join your full army. Insulted by this, they run away."
+msgstr "部隊に空きがなく、ユニットは仲間に加われませんでした。気を悪くした一団は逃げ去りました。"
 
 msgid ""
 "You come upon an obelisk made from a type of stone you have never seen "
@@ -11269,11 +11290,11 @@ msgid "Summon Boat"
 msgstr "船召喚"
 
 msgid ""
-"Summons the nearest unoccupied and either friendly or neutral boat to an "
-"adjacent shore location. A friendly boat is one which you just built or were "
-"the most recent player to occupy. A neutral boat is one which no player has "
-"occupied yet."
-msgstr "最も近くにある誰も乗っていない友好的または中立のボートを、隣接する海岸に呼び出します。友好的なボートとは、あなたが建造したばかりのボート、またはあなたが直近で乗船したボートを指します。中立のボートとは、まだどのプレイヤーも乗船していないボートを指します。"
+"Summons the nearest unoccupied boat that is either friendly or neutral to "
+"an adjacent shore location. A friendly boat is one which you just built or "
+"were the most recent player to occupy. A neutral boat is one which no "
+"player has yet occupied."
+msgstr "友好的か中立で、誰も乗っていないボートのうち、最も近い1隻を隣接する海岸に呼び寄せます。友好的なボートは、自分が建造したばかりのものか、最後の乗り手が自分だったものです。中立のボートは、まだどのプレイヤーも乗ったことのないものです。"
 
 msgid "Allows the caster to magically transport to a nearby location."
 msgstr "近くの場所に移動できます。"

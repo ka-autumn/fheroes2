@@ -1134,6 +1134,7 @@ namespace ICN
         SCENIBKG_EVIL,
 
         EVIL_DIALOG_PLAIN_CORNERS,
+        SLEEPING_HERO_ICON,
 
         // Images of monsters which don't exist in the original game.
         SAMURAI,
