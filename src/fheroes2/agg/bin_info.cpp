@@ -30,6 +30,7 @@
 
 #include "agg.h"
 #include "battle_cell.h"
+#include "extension_monsters.h"
 #include "logging.h"
 #include "monster.h"
 #include "monster_info.h"
@@ -58,7 +59,9 @@ namespace
                 return mapIterator->second;
             }
 
-            Bin_Info::MonsterAnimInfo info( monsterID, AGG::getDataFromAggFile( GetFilename( monsterID ), false ) );
+            Bin_Info::MonsterAnimInfo info = fheroes2::ExtensionMonsters::isExtensionMonster( monsterID )
+                                                 ? fheroes2::ExtensionMonsters::getAnimInfo( monsterID )
+                                                 : Bin_Info::MonsterAnimInfo( monsterID, AGG::getDataFromAggFile( GetFilename( monsterID ), false ) );
             if ( info.isValid() ) {
                 _animMap[monsterID] = info;
                 return info;

@@ -38,12 +38,14 @@
 #include "agg_file.h"
 #include "battle_cell.h"
 #include "exception.h"
+#include "extension_monsters.h"
 #include "game_language.h"
 #include "h2d.h"
 #include "icn.h"
 #include "image.h"
 #include "image_tool.h"
 #include "math_base.h"
+#include "monster.h"
 #include "pal.h"
 #include "rand.h"
 #include "screen.h"
@@ -2934,6 +2936,12 @@ namespace
 
             break;
         }
+        case ICN::SAMURAI:
+            _icnVsSprite[id] = fheroes2::ExtensionMonsters::getBattleImages( Monster::SAMURAI );
+            break;
+        case ICN::MONH_SAMURAI:
+            _icnVsSprite[id] = fheroes2::ExtensionMonsters::getPortraitImages( Monster::SAMURAI );
+            break;
         case ICN::MONS32:
             if ( _icnVsSprite[id].size() > 4 ) { // Veteran Pikeman
                 fheroes2::Sprite & modified = _icnVsSprite[id][4];
@@ -3001,6 +3009,7 @@ namespace
                 modified.transform()[19 * 9 + 9] = modified.transform()[19 * 5 + 11];
             }
 
+            fheroes2::ExtensionMonsters::addArmyIcons( _icnVsSprite[id] );
             break;
         case ICN::MONSTER_SWITCH_LEFT_ARROW:
             _icnVsSprite[id].resize( 2 );
@@ -4794,6 +4803,8 @@ namespace
                     }
                 }
             }
+
+            fheroes2::ExtensionMonsters::addAdventureMapImages( _icnVsSprite[ICN::MINIMON] );
 
             // TODO: optimize image sizes.
             _icnVsSprite[ICN::MINI_MONSTER_IMAGE] = _icnVsSprite[ICN::MINIMON];

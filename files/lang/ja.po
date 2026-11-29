@@ -9578,6 +9578,9 @@ msgstr "ランダムモンスター4"
 msgid "Random Monsters 4"
 msgstr "ランダムモンスター4"
 
+msgid "Samurai"
+msgstr "侍"
+
 msgid "Double shot"
 msgstr "2回射撃"
 

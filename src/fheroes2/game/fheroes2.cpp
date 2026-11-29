@@ -50,6 +50,7 @@
 #include "component_base.h"
 #include "exception.h"
 #include "game.h"
+#include "game_extension_monster_test.h"
 #include "game_init.h"
 #include "game_invalid_assets.h"
 #include "game_shogun_test.h"
@@ -70,6 +71,10 @@ int main( int argc, char ** argv )
 #if defined( WITH_DEBUG )
         if ( argc == 2 && std::strcmp( argv[1], "--test-shogun-race" ) == 0 ) {
             Game::verifyShogunRace();
+            return EXIT_SUCCESS;
+        }
+        if ( argc == 2 && std::strcmp( argv[1], "--test-extension-monsters" ) == 0 ) {
+            Game::verifyExtensionMonsters();
             return EXIT_SUCCESS;
         }
 #endif

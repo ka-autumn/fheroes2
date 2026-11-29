@@ -129,6 +129,9 @@ public:
         RANDOM_MONSTER_LEVEL_3,
         RANDOM_MONSTER_LEVEL_4,
 
+        // Monsters which don't exist in the original game. Their images are stored in a separate H2D file.
+        SAMURAI,
+
         // IMPORTANT! Put all new monsters just above this line.
         MONSTER_COUNT
     };

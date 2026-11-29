@@ -1135,6 +1135,10 @@ namespace ICN
 
         EVIL_DIALOG_PLAIN_CORNERS,
 
+        // Images of monsters which don't exist in the original game.
+        SAMURAI,
+        MONH_SAMURAI,
+
         // IMPORTANT! Put any new entry just above this one.
         LASTICN
     };
