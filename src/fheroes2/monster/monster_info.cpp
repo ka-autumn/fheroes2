@@ -134,15 +134,20 @@ namespace
 
     void populateMonsterData()
     {
+        // The formatting is disabled to keep the original line breaks. Otherwise, adding an item changes every line of this table.
+        // clang-format off
         const int monsterIcnIds[]
-            = { ICN::UNKNOWN, ICN::PEASANT,  ICN::ARCHER,  ICN::ARCHER2,  ICN::PIKEMAN,  ICN::PIKEMAN2, ICN::SWORDSMN, ICN::SWORDSM2, ICN::CAVALRYR, ICN::CAVALRYB,
-                ICN::PALADIN, ICN::PALADIN2, ICN::GOBLIN,  ICN::ORC,      ICN::ORC2,     ICN::WOLF,     ICN::OGRE,     ICN::OGRE2,    ICN::TROLL,    ICN::TROLL2,
-                ICN::CYCLOPS, ICN::SPRITE,   ICN::DWARF,   ICN::DWARF2,   ICN::ELF,      ICN::ELF2,     ICN::DRUID,    ICN::DRUID2,   ICN::UNICORN,  ICN::PHOENIX,
-                ICN::CENTAUR, ICN::GARGOYLE, ICN::GRIFFIN, ICN::MINOTAUR, ICN::MINOTAU2, ICN::HYDRA,    ICN::DRAGGREE, ICN::DRAGRED,  ICN::DRAGBLAK, ICN::HALFLING,
-                ICN::BOAR,    ICN::GOLEM,    ICN::GOLEM2,  ICN::ROC,      ICN::MAGE1,    ICN::MAGE2,    ICN::TITANBLU, ICN::TITANBLA, ICN::SKELETON, ICN::ZOMBIE,
-                ICN::ZOMBIE2, ICN::MUMMYW,   ICN::MUMMY2,  ICN::VAMPIRE,  ICN::VAMPIRE2, ICN::LICH,     ICN::LICH2,    ICN::DRAGBONE, ICN::ROGUE,    ICN::NOMAD,
-                ICN::GHOST,   ICN::GENIE,    ICN::MEDUSA,  ICN::EELEM,    ICN::AELEM,    ICN::FELEM,    ICN::WELEM,    ICN::UNKNOWN,  ICN::UNKNOWN,  ICN::UNKNOWN,
-                ICN::UNKNOWN, ICN::UNKNOWN,  ICN::SAMURAI };
+            = { ICN::UNKNOWN,  ICN::PEASANT,  ICN::ARCHER,   ICN::ARCHER2,  ICN::PIKEMAN,  ICN::PIKEMAN2, ICN::SWORDSMN, ICN::SWORDSM2, ICN::CAVALRYR,
+                ICN::CAVALRYB, ICN::PALADIN,  ICN::PALADIN2, ICN::GOBLIN,   ICN::ORC,      ICN::ORC2,     ICN::WOLF,     ICN::OGRE,     ICN::OGRE2,
+                ICN::TROLL,    ICN::TROLL2,   ICN::CYCLOPS,  ICN::SPRITE,   ICN::DWARF,    ICN::DWARF2,   ICN::ELF,      ICN::ELF2,     ICN::DRUID,
+                ICN::DRUID2,   ICN::UNICORN,  ICN::PHOENIX,  ICN::CENTAUR,  ICN::GARGOYLE, ICN::GRIFFIN,  ICN::MINOTAUR, ICN::MINOTAU2, ICN::HYDRA,
+                ICN::DRAGGREE, ICN::DRAGRED,  ICN::DRAGBLAK, ICN::HALFLING, ICN::BOAR,     ICN::GOLEM,    ICN::GOLEM2,   ICN::ROC,      ICN::MAGE1,
+                ICN::MAGE2,    ICN::TITANBLU, ICN::TITANBLA, ICN::SKELETON, ICN::ZOMBIE,   ICN::ZOMBIE2,  ICN::MUMMYW,   ICN::MUMMY2,   ICN::VAMPIRE,
+                ICN::VAMPIRE2, ICN::LICH,     ICN::LICH2,    ICN::DRAGBONE, ICN::ROGUE,    ICN::NOMAD,    ICN::GHOST,    ICN::GENIE,    ICN::MEDUSA,
+                ICN::EELEM,    ICN::AELEM,    ICN::FELEM,    ICN::WELEM,    ICN::UNKNOWN,  ICN::UNKNOWN,  ICN::UNKNOWN,  ICN::UNKNOWN,  ICN::UNKNOWN,
+                // Extension monsters.
+                ICN::SAMURAI };
+        // clang-format on
 
         const char * binFileName[]
             = { "UNKNOWN",      "PEAS_FRM.BIN", "ARCHRFRM.BIN", "ARCHRFRM.BIN", "PIKMNFRM.BIN", "PIKMNFRM.BIN", "SWRDSFRM.BIN", "SWRDSFRM.BIN", "CVLRYFRM.BIN",
