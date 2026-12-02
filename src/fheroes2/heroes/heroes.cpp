@@ -2083,11 +2083,6 @@ const fheroes2::Sprite & Heroes::GetPortrait( const int heroId, const int portra
                 return Assets::getImage( ICN::MINIPORT, BRAX - 1 );
             }
 
-            // TODO: temporary. The Shogun heroes use the small portraits of the Knight heroes until their own portraits are added.
-            if ( isShogunHeroId( heroId ) ) {
-                return Assets::getImage( ICN::MINIPORT, LORDKILBURN + ( heroId - GENJURO ) - 1 );
-            }
-
             // Since hero IDs start from 1 we have to deduct 1 from the ID.
             return Assets::getImage( ICN::MINIPORT, heroId - 1 );
         default:

@@ -994,8 +994,10 @@ Battle::OpponentSprite::OpponentSprite( const fheroes2::Rect & area, HeroBase * 
     const bool isCaptain = hero->isCaptain();
     switch ( hero->GetRace() ) {
     case Race::KNGT:
-    case Race::SHOGUN:
         _heroIcnId = isCaptain ? ICN::CMBTCAPK : ICN::CMBTHROK;
+        break;
+    case Race::SHOGUN:
+        _heroIcnId = isCaptain ? ICN::SHOGUN_CAPTAIN_BATTLE : ICN::SHOGUN_HERO_BATTLE;
         break;
     case Race::BARB:
         _heroIcnId = isCaptain ? ICN::CMBTCAPB : ICN::CMBTHROB;

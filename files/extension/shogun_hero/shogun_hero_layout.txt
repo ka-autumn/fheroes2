@@ -1,0 +1,5 @@
+# The positions inside the images, at which the feet of the figures are located.
+# The engine places the images so that these positions match the origin used by the renderer.
+map_foot 20 53
+battle_hero_foot 29 110
+battle_captain_foot 19 100

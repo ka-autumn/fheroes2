@@ -38,9 +38,11 @@
 #include "agg_file.h"
 #include "battle_cell.h"
 #include "exception.h"
+#include "extension_heroes.h"
 #include "extension_monsters.h"
 #include "game_language.h"
 #include "h2d.h"
+#include "heroes.h"
 #include "icn.h"
 #include "image.h"
 #include "image_tool.h"
@@ -2942,6 +2944,27 @@ namespace
         case ICN::MONH_SAMURAI:
             _icnVsSprite[id] = fheroes2::ExtensionMonsters::getPortraitImages( Monster::SAMURAI );
             break;
+        case ICN::SHOGUN_HERO_PORTRAIT_GENJURO:
+            _icnVsSprite[id] = fheroes2::ExtensionHeroes::getPortraitImages( Heroes::GENJURO );
+            break;
+        case ICN::SHOGUN_HERO_PORTRAIT_RYUZO:
+            _icnVsSprite[id] = fheroes2::ExtensionHeroes::getPortraitImages( Heroes::RYUZO );
+            break;
+        case ICN::SHOGUN_HERO_PORTRAIT_TOMOE:
+            _icnVsSprite[id] = fheroes2::ExtensionHeroes::getPortraitImages( Heroes::TOMOE );
+            break;
+        case ICN::SHOGUN_HERO_PORTRAIT_SHIRANUI:
+            _icnVsSprite[id] = fheroes2::ExtensionHeroes::getPortraitImages( Heroes::SHIRANUI );
+            break;
+        case ICN::SHOGUN_HERO_MAP:
+            _icnVsSprite[id] = fheroes2::ExtensionHeroes::getMapImages();
+            break;
+        case ICN::SHOGUN_HERO_BATTLE:
+            _icnVsSprite[id] = fheroes2::ExtensionHeroes::getBattleHeroImages();
+            break;
+        case ICN::SHOGUN_CAPTAIN_BATTLE:
+            _icnVsSprite[id] = fheroes2::ExtensionHeroes::getBattleCaptainImages();
+            break;
         case ICN::MONS32:
             if ( _icnVsSprite[id].size() > 4 ) { // Veteran Pikeman
                 fheroes2::Sprite & modified = _icnVsSprite[id][4];
@@ -3543,6 +3566,8 @@ namespace
                     original.image()[42] = 28;
                 }
             }
+
+            fheroes2::ExtensionHeroes::addSmallPortraits( _icnVsSprite[id] );
             break;
         case ICN::MINICAPT:
             // Barbarian captain mini icon has bad pixel at position 22x2.
