@@ -137,6 +137,7 @@
     <ClCompile Include="src\fheroes2\game\game_delays.cpp" />
     <ClCompile Include="src\fheroes2\game\game_exit.cpp" />
     <ClCompile Include="src\fheroes2\game\game_extension_monster_test.cpp" />
+    <ClCompile Include="src\fheroes2\game\game_extension_hero_test.cpp" />
     <ClCompile Include="src\fheroes2\game\game_highscores.cpp" />
     <ClCompile Include="src\fheroes2\game\game_hotkeys.cpp" />
     <ClCompile Include="src\fheroes2\game\game_init.cpp" />
@@ -236,6 +237,7 @@
     <ClCompile Include="src\fheroes2\maps\position.cpp" />
     <ClCompile Include="src\fheroes2\maps\visit.cpp" />
     <ClCompile Include="src\fheroes2\monster\extension_monsters.cpp" />
+    <ClCompile Include="src\fheroes2\heroes\extension_heroes.cpp" />
     <ClCompile Include="src\fheroes2\monster\monster.cpp" />
     <ClCompile Include="src\fheroes2\monster\monster_anim.cpp" />
     <ClCompile Include="src\fheroes2\monster\monster_info.cpp" />
@@ -367,6 +369,7 @@
     <ClInclude Include="src\fheroes2\game\game_delays.h" />
     <ClInclude Include="src\fheroes2\game\game_exit.h" />
     <ClInclude Include="src\fheroes2\game\game_extension_monster_test.h" />
+    <ClInclude Include="src\fheroes2\game\game_extension_hero_test.h" />
     <ClInclude Include="src\fheroes2\game\game_hotkeys.h" />
     <ClInclude Include="src\fheroes2\game\game_init.h" />
     <ClInclude Include="src\fheroes2\game\game_interface.h" />
@@ -460,6 +463,7 @@
     <ClInclude Include="src\fheroes2\maps\position.h" />
     <ClInclude Include="src\fheroes2\maps\visit.h" />
     <ClInclude Include="src\fheroes2\monster\extension_monsters.h" />
+    <ClInclude Include="src\fheroes2\heroes\extension_heroes.h" />
     <ClInclude Include="src\fheroes2\monster\monster.h" />
     <ClInclude Include="src\fheroes2\monster\monster_anim.h" />
     <ClInclude Include="src\fheroes2\monster\monster_info.h" />

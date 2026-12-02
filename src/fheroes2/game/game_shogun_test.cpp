@@ -25,7 +25,9 @@
 #include <algorithm>
 #include <array>
 #include <cstring>
+#include <functional>
 #include <iostream>
+#include <set>
 #include <stdexcept>
 #include <string>
 
@@ -71,8 +73,7 @@ namespace
                  "Shogun missing in forward MP2 selection" );
         require( Race::getPreviousRace( Race::RAND, true ) == Race::SHOGUN && Race::getPreviousRace( Race::SHOGUN, true ) == Race::NECR,
                  "Shogun missing in backward MP2 selection" );
-        require( Race::getNextRace( Race::NECR ) == Race::RAND && Race::getPreviousRace( Race::RAND ) == Race::NECR,
-                 "The editor or native map race selection changed" );
+        require( Race::getNextRace( Race::NECR ) == Race::RAND && Race::getPreviousRace( Race::RAND ) == Race::NECR, "The editor or native map race selection changed" );
         for ( int index = 0; index <= 7; ++index ) {
             require( Race::IndexToRace( index ) != Race::SHOGUN, "Shogun leaked into map race indices" );
         }
@@ -109,8 +110,7 @@ namespace
                      && ICN::getCastleIcnId( Race::SHOGUN ) == ICN::getCastleIcnId( Race::KNGT ),
                  "Missing Shogun castle interface art" );
         const auto knightDrawingOrder = fheroes2::getBuildingDrawingPriorities( Race::KNGT, GameVersion::SUCCESSION_WARS );
-        require( !knightDrawingOrder.empty()
-                     && fheroes2::getBuildingDrawingPriorities( Race::SHOGUN, GameVersion::SUCCESSION_WARS ) == knightDrawingOrder,
+        require( !knightDrawingOrder.empty() && fheroes2::getBuildingDrawingPriorities( Race::SHOGUN, GameVersion::SUCCESSION_WARS ) == knightDrawingOrder,
                  "Missing Shogun castle drawing order" );
 
         for ( const BuildingType building : { BUILD_TAVERN, BUILD_MAGEGUILD1, BUILD_SPEC, DWELLING_MONSTER1, DWELLING_UPGRADE6 } ) {
@@ -153,16 +153,89 @@ namespace
     }
 
     // The pool of the heroes for hire must remain exactly the same as in the original game unless there is a Shogun player in the game.
-    void verifyHeroesForHire( const bool isShogunInGame )
+    void verifyHeroesForHire( const std::function<Heroes *( int )> & getHeroForHire, const bool isShogunInGame )
     {
         for ( const int race : { Race::NONE, Race::KNGT, Race::BARB, Race::SORC, Race::WRLK, Race::WZRD, Race::NECR } ) {
             for ( int draw = 0; draw < 200; ++draw ) {
-                const Heroes * hero = world.GetHeroForHire( race );
+                const Heroes * hero = getHeroForHire( race );
                 require( hero != nullptr && ( hero->GetID() <= Heroes::CELIA || Heroes::isShogunHeroId( hero->GetID() ) ),
                          "A hero outside of the regular heroes was offered" );
                 require( isShogunInGame || !Heroes::isShogunHeroId( hero->GetID() ), "A Shogun hero was offered in a game without Shogun players" );
                 require( race == Race::NONE || hero->GetRace() == race || hero->GetRace() == Race::NONE, "A hero of another race was offered" );
             }
+        }
+
+        // The castle of the Shogun always offers the Shogun heroes.
+        for ( int draw = 0; draw < 200; ++draw ) {
+            const Heroes * hero = getHeroForHire( Race::SHOGUN );
+            require( hero != nullptr && hero->GetRace() == Race::SHOGUN && Heroes::isShogunHeroId( hero->GetID() ), "The Shogun castle did not offer a Shogun hero" );
+        }
+    }
+
+    void verifyHeroesForHire( const bool isShogunInGame )
+    {
+        verifyHeroesForHire( []( const int race ) { return world.GetHeroForHire( race ); }, isShogunInGame );
+    }
+
+    // The checks of the Shogun heroes which don't require the data of the original game.
+    void verifyShogunHeroes()
+    {
+        AllHeroes heroes;
+        heroes.Init();
+
+        const std::array<std::string, 4> names{ "Genjuro", "Ryuzo", "Tomoe", "Shiranui" };
+        for ( int heroId = Heroes::GENJURO; heroId <= Heroes::SHIRANUI; ++heroId ) {
+            const Heroes * hero = heroes.Get( heroId );
+            require( hero != nullptr && hero->GetRace() == Race::SHOGUN && hero->GetID() == heroId, "Wrong Shogun hero" );
+            require( hero->GetName() == names[static_cast<size_t>( heroId - Heroes::GENJURO )], "Wrong name of a Shogun hero" );
+            require( ICN::getHeroPortraitIcnId( heroId ) != ICN::UNKNOWN, "Missing portrait of a Shogun hero" );
+        }
+
+        // The pool of the heroes for hire depends on the races of the players, including the ones who have been defeated.
+        const auto hire = [&heroes]( const int race ) { return heroes.GetHeroForHire( race, Heroes::UNKNOWN ); };
+
+        Players & players = Settings::Get().GetPlayers();
+        players.Init( PlayerColor::BLUE | PlayerColor::RED );
+        for ( Player * player : players ) {
+            player->SetRace( Race::KNGT );
+        }
+        verifyHeroesForHire( hire, false );
+
+        players.front()->SetRace( Race::SHOGUN );
+        verifyHeroesForHire( hire, true );
+
+        Players::SetPlayerInGame( players.front()->GetColor(), false );
+        verifyHeroesForHire( hire, true );
+        players.clear();
+
+        // All the heroes survive saving and loading.
+        {
+            RWStreamBuf stream;
+            stream << heroes;
+            stream.seek( 0 );
+
+            AllHeroes loadedHeroes;
+            stream >> loadedHeroes;
+            require( !stream.fail(), "The heroes were not loaded" );
+            require( loadedHeroes.Get( Heroes::SHIRANUI ) != nullptr, "The Shogun heroes were lost in the save stream" );
+        }
+
+        // A save with an unexpected number of heroes cannot be used, because the IDs of the heroes in it don't correspond to the IDs of this version.
+        {
+            RWStreamBuf stream;
+            stream.setBigendian( true );
+            stream.put32( static_cast<uint32_t>( Heroes::GENJURO + 1 ) );
+            for ( const Heroes * hero : heroes ) {
+                if ( hero->GetID() > Heroes::GENJURO ) {
+                    break;
+                }
+
+                stream << *hero;
+            }
+
+            AllHeroes loadedHeroes;
+            stream >> loadedHeroes;
+            require( stream.fail(), "A save with an unexpected number of heroes was loaded" );
         }
     }
 
@@ -221,6 +294,25 @@ namespace
         require( firstShogun != PlayerColor::NONE, "The test map needs a player with selectable race" );
         players.SetStartGame();
         require( world.LoadMapMP2( mapPath, map.version == GameVersion::SUCCESSION_WARS ), "Unable to start the MP2 test map" );
+
+        // The heroes who are placed on the map for a Shogun player must be the Shogun heroes.
+        size_t initialShogunHeroes = 0;
+        for ( const Player * player : players ) {
+            if ( player->GetRace() != Race::SHOGUN ) {
+                continue;
+            }
+
+            for ( const Heroes * hero : world.GetKingdom( player->GetColor() ).GetHeroes() ) {
+                // The map may specify the race of a hero explicitly. Such a hero keeps its race, only the heroes of the random race become the Shogun heroes.
+                std::cout << "Hero " << hero->GetID() << " race=" << hero->GetRace() << '\n';
+                if ( hero->GetRace() == Race::SHOGUN ) {
+                    require( Heroes::isShogunHeroId( hero->GetID() ), "A Shogun hero has the ID of another hero" );
+                    ++initialShogunHeroes;
+                }
+            }
+        }
+        std::cout << "Shogun heroes placed by the map: " << initialShogunHeroes << '\n';
+
         return firstShogun;
     }
 }
@@ -230,6 +322,8 @@ void Game::verifyShogunRace()
     verifyRaceSelection();
     verifyKnightDelegation();
     verifySaveRoundTrip();
+    verifyShogunHeroes();
+    verifyLoadingOfSaveWithoutShogunHeroes();
 }
 
 void Game::verifyShogunMap( const char * mapPath, const char * savePath )
@@ -237,15 +331,13 @@ void Game::verifyShogunMap( const char * mapPath, const char * savePath )
     const PlayerColor shogunColor = startShogunMap( mapPath, false );
     Kingdom & kingdom = world.GetKingdom( shogunColor );
     const VecCastles & castles = kingdom.GetCastles();
-    const auto castleIt = std::find_if( castles.begin(), castles.end(), []( const Castle * castle ) {
-        return castle->GetRace() == Race::SHOGUN && castle->AllowBuyHero();
-    } );
+    const auto castleIt
+        = std::find_if( castles.begin(), castles.end(), []( const Castle * castle ) { return castle->GetRace() == Race::SHOGUN && castle->AllowBuyHero(); } );
     require( kingdom.GetRace() == Race::SHOGUN && castleIt != castles.end(), "The test map needs a Shogun castle with room to recruit" );
     Castle & castle = **castleIt;
     const int32_t castleIndex = castle.GetIndex();
 
     verifyHeroesForHire( true );
-    verifyLoadingOfSaveWithoutShogunHeroes();
 
     Heroes * hero = castle.RecruitHero( world.GetHeroForHire( Race::SHOGUN ) );
     require( hero && hero->GetRace() == Race::SHOGUN && hero->GetColor() == shogunColor && Heroes::isShogunHeroId( hero->GetID() ),
@@ -286,6 +378,17 @@ void Game::verifyShogunPlaythrough( const char * mapPath )
 {
     startShogunMap( mapPath, true );
 
+    // The map places all four Shogun heroes. Dismiss them, so that the Shogun players have to recruit the Shogun heroes by themselves.
+    for ( const Player * player : Settings::Get().GetPlayers() ) {
+        if ( player->GetRace() == Race::SHOGUN ) {
+            const VecHeroes heroes = world.GetKingdom( player->GetColor() ).GetHeroes();
+            for ( Heroes * hero : heroes ) {
+                hero->Dismiss( 0 );
+                require( hero->isAvailableForHire(), "The Shogun hero was not dismissed" );
+            }
+        }
+    }
+
     Settings & settings = Settings::Get();
     settings.SetGameType( TYPE_AUTO_PLAYTEST );
     settings.SetAIMoveSpeed( 0 );
@@ -311,6 +414,21 @@ void Game::verifyShogunPlaythrough( const char * mapPath )
         }
     }
     require( shogunWon && shogunLost, "The playthrough needs a Shogun winner and a Shogun loser" );
+
+    // All the initial heroes were dismissed and the heroes of the defeated players are dismissed as well, so a Shogun hero serving a kingdom has been recruited by the
+    // AI. The AI may prefer the hero of the second slot of the tavern, which can be a hero of another race, so the number of the Shogun heroes is only reported.
+    size_t recruitedHeroes = 0;
+    size_t recruitedShogunHeroes = 0;
+    for ( const Player * player : Settings::Get().GetPlayers() ) {
+        if ( player->GetRace() == Race::SHOGUN ) {
+            for ( const Heroes * hero : world.GetKingdom( player->GetColor() ).GetHeroes() ) {
+                ++recruitedHeroes;
+                recruitedShogunHeroes += Heroes::isShogunHeroId( hero->GetID() ) ? 1 : 0;
+            }
+        }
+    }
+    require( recruitedHeroes > 0, "The Shogun players did not recruit any hero during the playthrough" );
+    std::cout << "Heroes recruited by the Shogun players: " << recruitedHeroes << ", the Shogun heroes among them: " << recruitedShogunHeroes << '\n';
     std::cout << "Shogun victory and defeat confirmed by AI playthrough on day " << world.CountDay() << '\n';
 }
 
@@ -321,9 +439,7 @@ void Game::verifyShogunRegression( const char * mp2Path, const char * nativeMapP
     Players & players = settings.GetPlayers();
 
     const auto verifyOriginalRaces = [&players]() {
-        require( players.size() > 0 && std::none_of( players.begin(), players.end(), []( const Player * player ) {
-                     return ( player->GetRace() & Race::SHOGUN ) != 0;
-                 } ),
+        require( players.size() > 0 && std::none_of( players.begin(), players.end(), []( const Player * player ) { return ( player->GetRace() & Race::SHOGUN ) != 0; } ),
                  "Shogun leaked into an original game" );
     };
 
