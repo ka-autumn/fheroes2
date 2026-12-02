@@ -872,6 +872,15 @@ int ICN::getHeroPortraitIcnId( const int heroId )
         return ICN::PORT0070;
     case Heroes::DEBUG_HERO:
         return ICN::PORT0059;
+    // TODO: temporary. The Shogun heroes use the portraits of the Knight heroes until their own portraits are added.
+    case Heroes::GENJURO:
+        return ICN::PORT0000;
+    case Heroes::RYUZO:
+        return ICN::PORT0001;
+    case Heroes::TOMOE:
+        return ICN::PORT0002;
+    case Heroes::SHIRANUI:
+        return ICN::PORT0003;
     default:
         // Did you add a new hero? Add the logic above!
         assert( 0 );

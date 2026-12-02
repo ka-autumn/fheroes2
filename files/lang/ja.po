@@ -6748,6 +6748,18 @@ msgstr "ヤルコナス"
 msgid "Martine"
 msgstr "マルティーヌ"
 
+msgid "Genjuro"
+msgstr "源十郎"
+
+msgid "Ryuzo"
+msgstr "龍造"
+
+msgid "Tomoe"
+msgstr "巴"
+
+msgid "Shiranui"
+msgstr "不知火"
+
 msgid "shipAndGraveyard|%{object} robber"
 msgstr "%{object}の探索"
 

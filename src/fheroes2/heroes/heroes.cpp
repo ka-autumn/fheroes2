@@ -118,14 +118,18 @@ namespace
         gettext_noop( "Elderian" ), gettext_noop( "Ceallach" ), gettext_noop( "Drakonia" ), gettext_noop( "Martine" ), gettext_noop( "Jarkonas" ),
 
         // Debug hero. Should not be used anywhere outside the development!
-        "Debug Hero" };
+        "Debug Hero",
+
+        // Shogun heroes. They are not present in the original game.
+        gettext_noop( "Genjuro" ), gettext_noop( "Ryuzo" ), gettext_noop( "Tomoe" ), gettext_noop( "Shiranui" ) };
 
     std::pair<int, int> getHeroIdRangeForRace( const int race )
     {
         switch ( race ) {
         case Race::KNGT:
-        case Race::SHOGUN:
             return { Heroes::LORDKILBURN, Heroes::DIMITRY };
+        case Race::SHOGUN:
+            return { Heroes::GENJURO, Heroes::SHIRANUI };
         case Race::BARB:
             return { Heroes::THUNDAX, Heroes::ATLAS };
         case Race::SORC:
@@ -141,6 +145,14 @@ namespace
         }
 
         return { Heroes::LORDKILBURN, Heroes::CELIA };
+    }
+
+    bool isShogunPlayerInGame()
+    {
+        const Players & players = Settings::Get().GetPlayers();
+
+        return std::any_of( players.begin(), players.end(),
+                            []( const Player * player ) { return player != nullptr && player->isPlay() && player->GetRace() == Race::SHOGUN; } );
     }
 
     int getObjectMoraleModifiers( const std::set<MP2::MapObjectType> & objectTypes, std::string * output )
@@ -2071,6 +2083,11 @@ const fheroes2::Sprite & Heroes::GetPortrait( const int heroId, const int portra
                 return Assets::getImage( ICN::MINIPORT, BRAX - 1 );
             }
 
+            // TODO: temporary. The Shogun heroes use the small portraits of the Knight heroes until their own portraits are added.
+            if ( isShogunHeroId( heroId ) ) {
+                return Assets::getImage( ICN::MINIPORT, LORDKILBURN + ( heroId - GENJURO ) - 1 );
+            }
+
             // Since hero IDs start from 1 we have to deduct 1 from the ID.
             return Assets::getImage( ICN::MINIPORT, heroId - 1 );
         default:
@@ -2304,7 +2321,19 @@ void AllHeroes::Init()
         _heroes.emplace_back( std::make_unique<Heroes>( Heroes::UNKNOWN, Race::KNGT ) );
     }
 
+    addShogunHeroes();
+
     assert( _heroes.size() == Heroes::HEROES_COUNT );
+}
+
+void AllHeroes::addShogunHeroes()
+{
+    // The Shogun heroes must follow the debug hero. Saves made before the Shogun heroes were introduced do not contain them.
+    assert( _heroes.size() == Heroes::GENJURO );
+
+    for ( int heroId = Heroes::GENJURO; heroId <= Heroes::SHIRANUI; ++heroId ) {
+        _heroes.emplace_back( std::make_unique<Heroes>( heroId, Race::SHOGUN ) );
+    }
 }
 
 Heroes * AllHeroes::GetHeroForHire( const int race, const int heroIDToIgnore ) const
@@ -2328,14 +2357,23 @@ Heroes * AllHeroes::GetHeroForHire( const int race, const int heroIDToIgnore ) c
     std::vector<int> heroesForHire;
     heroesForHire.reserve( Heroes::HEROES_COUNT - 2 );
 
-    const auto fillHeroesForHire = [this, heroIDToIgnore, &customHeroesPortraits, &heroesForHire]( const int raceFilter, const bool avoidCustomHeroes ) {
+    // The Shogun heroes are offered to the players of other races only if there is a Shogun player in the game.
+    // Otherwise the pool of the heroes for hire must remain exactly the same as in the original game.
+    const bool isShogunInGame = isShogunPlayerInGame();
+
+    const auto fillHeroesForHire = [this, heroIDToIgnore, isShogunInGame, &customHeroesPortraits, &heroesForHire]( const int raceFilter, const bool avoidCustomHeroes ) {
         const auto [minHeroId, maxHeroId] = getHeroIdRangeForRace( Race::NONE );
 
         for ( const Heroes * hero : *this ) {
             assert( hero != nullptr );
 
+            if ( Heroes::isShogunHeroId( hero->GetID() ) ) {
+                if ( raceFilter != Race::SHOGUN && !( raceFilter == Race::NONE && isShogunInGame ) ) {
+                    continue;
+                }
+            }
             // Only regular (non-campaign) heroes are available for hire
-            if ( hero->GetID() > maxHeroId ) {
+            else if ( hero->GetID() > maxHeroId ) {
                 continue;
             }
 
@@ -2360,7 +2398,7 @@ Heroes * AllHeroes::GetHeroForHire( const int race, const int heroIDToIgnore ) c
     };
 
     // First, try to find a free hero of the specified race (avoiding customized heroes, as well as heroes with non-unique portraits)
-    fillHeroesForHire( race == Race::SHOGUN ? Race::KNGT : race, true );
+    fillHeroesForHire( race, true );
 
     // If no suitable heroes were found, then try to find a free hero of any race (avoiding customized heroes, as well as heroes with non-unique portraits)
     if ( heroesForHire.empty() && race != Race::NONE ) {
@@ -2679,6 +2717,12 @@ IStreamBase & operator>>( IStreamBase & stream, AllHeroes & heroes )
 
             heroesRef.emplace_back( std::move( hero ) );
         }
+    }
+
+    // Saves made before the Shogun heroes were introduced end right after the debug hero.
+    // Without the Shogun heroes the hero lookup by ID would go out of bounds.
+    if ( heroesRef.size() == Heroes::GENJURO ) {
+        heroes.addShogunHeroes();
     }
 
     return stream;

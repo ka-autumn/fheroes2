@@ -27,6 +27,7 @@
 #include <cstring>
 #include <iostream>
 #include <stdexcept>
+#include <string>
 
 #include "buildinginfo.h"
 #include "castle.h"
@@ -47,6 +48,8 @@
 #include "resource.h"
 #include "serialize.h"
 #include "settings.h"
+#include "skill.h"
+#include "skill_static.h"
 #include "ui_language.h"
 #include "world.h"
 
@@ -81,7 +84,22 @@ namespace
     void verifyKnightDelegation()
     {
         const Skill::FactionProperties * knightProperties = GameStatic::GetFactionProperties( Race::KNGT );
-        require( knightProperties && GameStatic::GetFactionProperties( Race::SHOGUN ) == knightProperties, "Missing Knight faction properties" );
+        const Skill::FactionProperties * shogunProperties = GameStatic::GetFactionProperties( Race::SHOGUN );
+        require( knightProperties && shogunProperties && shogunProperties != knightProperties, "Missing Shogun faction properties" );
+        require( knightProperties->heroInitialPrimarySkills.attack == 2 && knightProperties->weightsOfPrimarySkillsForLowLevels.defense == 45,
+                 "The Knight faction properties changed" );
+        require( shogunProperties->heroInitialPrimarySkills.attack == 3 && shogunProperties->heroInitialPrimarySkills.defense == 1
+                     && shogunProperties->heroInitialPrimarySkills.power == 1 && shogunProperties->heroInitialPrimarySkills.knowledge == 1,
+                 "Wrong initial primary skills of the Shogun heroes" );
+        require( shogunProperties->weightsOfPrimarySkillsForLowLevels.attack == 45 && shogunProperties->weightsOfPrimarySkillsForLowLevels.defense == 30
+                     && shogunProperties->weightsOfPrimarySkillsForLowLevels.power == 15 && shogunProperties->weightsOfPrimarySkillsForLowLevels.knowledge == 10
+                     && shogunProperties->weightsOfPrimarySkillsForHighLevels.attack == 30 && shogunProperties->weightsOfPrimarySkillsForHighLevels.defense == 25
+                     && shogunProperties->weightsOfPrimarySkillsForHighLevels.power == 25 && shogunProperties->weightsOfPrimarySkillsForHighLevels.knowledge == 20
+                     && shogunProperties->boundaryBetweenLowAndHighLevels == 10,
+                 "Wrong primary skill growth of the Shogun heroes" );
+        require( shogunProperties->heroInitialSecondarySkills.archery == Skill::Level::BASIC
+                     && shogunProperties->heroInitialSecondarySkills.leadership == Skill::Level::BASIC && shogunProperties->heroInitialSecondarySkills.ballistics == 0,
+                 "Wrong initial secondary skills of the Shogun heroes" );
         require( MUS::FromRace( Race::SHOGUN ) == MUS::FromRace( Race::KNGT ), "Missing Shogun castle music" );
         require( Race::getRaceIcnIndex( Race::SHOGUN, false ) == Race::getRaceIcnIndex( Race::KNGT, false )
                      && Race::getRaceIcnIndex( Race::SHOGUN, true ) == Race::getRaceIcnIndex( Race::KNGT, true ),
@@ -184,22 +202,38 @@ void Game::verifyShogunMap( const char * mapPath, const char * savePath )
     const int32_t castleIndex = castle.GetIndex();
 
     Heroes * hero = castle.RecruitHero( world.GetHeroForHire( Race::SHOGUN ) );
-    require( hero && hero->GetRace() == Race::KNGT && hero->GetColor() == shogunColor, "The Shogun castle could not recruit a Knight hero" );
+    require( hero && hero->GetRace() == Race::SHOGUN && hero->GetColor() == shogunColor && Heroes::isShogunHeroId( hero->GetID() ),
+             "The Shogun castle could not recruit a Shogun hero" );
+    require( hero->GetAttack() == 3 && hero->GetDefense() == 1 && hero->GetPower() == 1 && hero->GetKnowledge() == 1,
+             "Wrong primary skills of the recruited Shogun hero" );
+    require( hero->GetLevelSkill( Skill::Secondary::ARCHERY ) == Skill::Level::BASIC && hero->GetLevelSkill( Skill::Secondary::LEADERSHIP ) == Skill::Level::BASIC
+                 && hero->GetLevelSkill( Skill::Secondary::BALLISTICS ) == Skill::Level::NONE,
+             "Wrong secondary skills of the recruited Shogun hero" );
+    require( hero->GetArmy().GetOccupiedSlotCount() > 0 && hero->GetArmy().GetTroop( 0 )->GetID() == Monster( Race::SHOGUN, DWELLING_MONSTER1 ).GetID(),
+             "Wrong starting army of the recruited Shogun hero" );
     const int heroId = hero->GetID();
     const int32_t heroIndex = hero->GetIndex();
+    const std::string heroName = hero->GetName();
+    const int32_t heroAttack = hero->GetAttack();
+    const size_t heroArmySize = hero->GetArmy().GetOccupiedSlotCount();
 
     require( Save( savePath ), "The Shogun game did not save" );
     require( Load( savePath ) == fheroes2::GameMode::START_GAME, "The Shogun save did not load" );
 
     const Kingdom & loadedKingdom = world.GetKingdom( shogunColor );
     const VecCastles & loadedCastles = loadedKingdom.GetCastles();
-    require( loadedKingdom.GetRace() == Race::SHOGUN && std::any_of( loadedCastles.begin(), loadedCastles.end(), [castleIndex]( const Castle * loadedCastle ) {
-                 return loadedCastle->GetIndex() == castleIndex && loadedCastle->GetRace() == Race::SHOGUN;
-             } ),
+    require( loadedKingdom.GetRace() == Race::SHOGUN
+                 && std::any_of( loadedCastles.begin(), loadedCastles.end(),
+                                 [castleIndex]( const Castle * loadedCastle ) {
+                                     return loadedCastle->GetIndex() == castleIndex && loadedCastle->GetRace() == Race::SHOGUN;
+                                 } ),
              "The Shogun castle or player did not survive save and load" );
     const Heroes * loadedHero = world.GetHeroes( heroId );
-    require( loadedHero && loadedHero->GetColor() == shogunColor && loadedHero->GetRace() == Race::KNGT && loadedHero->GetIndex() == heroIndex,
-             "The recruited Knight hero did not survive save and load" );
+    require( loadedHero && loadedHero->GetColor() == shogunColor && loadedHero->GetRace() == Race::SHOGUN && loadedHero->GetIndex() == heroIndex
+                 && loadedHero->GetName() == heroName && loadedHero->GetAttack() == heroAttack && loadedHero->GetArmy().GetOccupiedSlotCount() == heroArmySize
+                 && loadedHero->GetLevelSkill( Skill::Secondary::ARCHERY ) == Skill::Level::BASIC
+                 && loadedHero->GetLevelSkill( Skill::Secondary::LEADERSHIP ) == Skill::Level::BASIC,
+             "The recruited Shogun hero did not survive save and load" );
 }
 
 void Game::verifyShogunPlaythrough( const char * mapPath )
