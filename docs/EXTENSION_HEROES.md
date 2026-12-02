@@ -23,8 +23,12 @@
 値は`src/fheroes2/game/game_static.cpp`の将軍の定義にある。
 勇者の名前は`src/fheroes2/heroes/heroes.cpp`の名前の表にあり、日本語は`files/lang/ja.po`にある。
 
-将軍の城の酒場は、最初の枠に将軍の勇者を出す。2番目の枠は、将軍のプレイヤーがいるゲームでだけ、将軍の勇者も候補になる。
-将軍のプレイヤーがいないゲームでは、将軍の勇者は雇用候補に出ない。
+酒場の雇用候補は、次のとおり決定する。
+
+* 2つの枠がどちらも空のとき(ゲームの開始時など)、将軍のプレイヤーの最初の枠は、その種族の勇者(将軍の勇者)になる。原作の6種族と同じ仕組みである。
+* 上記以外の枠は、種族を問わないランダムな勇者である。ゲームの開始時に将軍のプレイヤーがいた場合に限り、将軍の勇者もその候補になる。
+  将軍のプレイヤーが敗北した後も、ゲームが終わるまで候補になる(判定は敗北に影響されない)。
+* ゲームの開始時に将軍のプレイヤーがいないゲームでは、将軍の勇者は雇用候補に表示されない。
 
 ## ファイルの置き場所
 
@@ -52,6 +56,8 @@ Invalid 'ja_extended.h2d' file: image 'shogun_hero_map_012.image' is missing or 
 | `shogun_hero_map_000.bmp`～`055.bmp` | 56枚(4人で共有) | 幅40以下・高さ55程度 | 冒険マップの勇者 |
 | `shogun_hero_battle_001.bmp`～`019.bmp` | 19枚(4人で共有) | 幅60・高さ110程度 | 戦闘画面の勇者 |
 | `shogun_captain_battle_001.bmp`～`010.bmp` | 10枚 | 幅40・高さ100程度 | 戦闘画面の隊長 |
+| `shogun_captain_portrait.bmp` | 1枚 | **101×93**(厳守) | 隊長の大きな肖像(城の画面の隊長の欄) |
+| `shogun_captain_icon.bmp` | 1枚 | **30×22**(厳守) | 隊長の小さな肖像 |
 | `shogun_hero_layout.txt` | 1つ | | 足元の位置の定義 |
 
 `<名前>`は`genjuro`、`ryuzo`、`tomoe`、`shiranui`である。戦闘画面の勇者と隊長は`001`から始まる。
@@ -59,7 +65,7 @@ Invalid 'ja_extended.h2d' file: image 'shogun_hero_map_012.image' is missing or 
 冒険マップの勇者、戦闘画面の勇者、隊長は、勇者の人物ごとには描き分けず、将軍の勇者全員で共通になる。
 将軍の種族の勇者は、原作の6種族と同様に、種族で1組の見た目を持つ。
 
-画像の大きさは、肖像2種類だけが固定である。ほかの画像は、足元の位置さえ合っていれば大きさは自由である。
+画像の大きさは、大小の肖像(勇者ごとの4組と隊長の1組)だけが固定である。ほかの画像は、足元の位置さえ合っていれば大きさは自由である。
 
 ## 足元の位置の定義
 
@@ -137,15 +143,17 @@ Invalid 'ja_extended.h2d' file: image 'shogun_hero_map_012.image' is missing or 
 | 戦闘画面の勇者 | 戦闘 | ○ |
 | 戦闘画面の勇者(`shogun_hero_battle_001`) | プレイヤーの種族を示す画面の肖像 | ○ |
 | 戦闘画面の隊長 | 将軍の城の戦闘(城の守備に隊長がいる場合) | ○ |
-| 城の隊長の肖像(`CSTLCAPK`) | 城の画面の隊長の欄 | ✕ 原作の騎士の画像のまま(将軍の城の見た目を入れ替えるときに差し替える) |
+| 隊長の大きな肖像(`shogun_captain_portrait`) | 城の画面の隊長の欄、隊長の情報の画面 | ○ |
+| 隊長の小さな肖像(`shogun_captain_icon`) | 隊長を小さく表示する画面 | ○ |
+| 城の隊長の枠(`CSTLCAPK`)、城の建設画面の隊長の枠 | 城の建設の画面 | ✕ 原作の騎士の画像のまま(将軍の城の見た目を入れ替えるときに差し替える) |
 
 ## 差し替えて確認する手順
 
-1. ツールを含めてビルドする。`h2dmgr`で画像を読み込むため、`ENABLE_IMAGE`も`ON`にする(`SDL2_image`と`libpng`が必要)。
+1. ツールを含めてビルドする。
    手順の例は[EXTENSION_MONSTERS.md](EXTENSION_MONSTERS.md)の「差し替えて確認する手順」を参照する。
 
    ```powershell
-   cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DENABLE_TOOLS=ON -DENABLE_IMAGE=ON -DCMAKE_TOOLCHAIN_FILE="<vcpkgのフォルダ>\scripts\buildsystems\vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x64-windows
+   cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DENABLE_TOOLS=ON -DCMAKE_TOOLCHAIN_FILE="<vcpkgのフォルダ>\scripts\buildsystems\vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x64-windows
    ```
 
 2. 原作のパレットを取り出す(コミットしない)。
@@ -178,8 +186,8 @@ Invalid 'ja_extended.h2d' file: image 'shogun_hero_map_012.image' is missing or 
    * 将軍の勇者を雇用したセーブを、デバッグビルドの`--test-shogun-map <マップ> <セーブ>`で作成して読み込む
    * デバッグビルドの`--test-shogun-playthrough <マップ>`で自動プレイする
 
-   確認する画面は、勇者の情報、勇者の一覧、城の酒場、冒険マップ(8方向の歩き)、戦闘(静止、呪文、喜び、落胆、待機)、
-   将軍の城への攻撃(隊長)である。
+   確認する画面は、勇者の情報、勇者の一覧、城の酒場、城の画面の隊長の欄、冒険マップ(8方向の歩き)、
+   戦闘(静止、呪文、喜び、落胆、待機)、将軍の城への攻撃(隊長)である。
 8. 元ファイルと`ja_extended.h2d`を一緒にコミットする。
 
 仮の画像は`script/tools/make_shogun_hero_placeholder_images.py`で作成した。
@@ -187,6 +195,9 @@ Invalid 'ja_extended.h2d' file: image 'shogun_hero_map_012.image' is missing or 
 
 自動テスト(ctestの`extension_heroes`)が確認するのは、画像の枚数、肖像の大きさ、小さな肖像の置き場所までである。
 足元の位置や見た目は確認しない。
+ctestの`shogun_race`は、勇者の名前、肖像のID、雇用候補(将軍のプレイヤーの有無、敗北後を含む)、古いセーブの読み込み、
+勇者の数が不正なセーブの読み込みの失敗を確認する。原作のデータが必要な確認(MP2のマップの初期の勇者、マップでの雇用、
+AIの自動プレイ)は、デバッグビルドの`--test-shogun-map`、`--test-shogun-playthrough`、`--test-shogun-regression`で手動で行う。
 
 ## 勇者を追加する場合
 
@@ -196,6 +207,8 @@ Invalid 'ja_extended.h2d' file: image 'shogun_hero_map_012.image' is missing or 
 3. `icn.h`に肖像のICNのIDを追加し、`icn.cpp`の`getHeroPortraitIcnId()`と`game_assets.cpp`で読み込む。
 4. `extension_heroes.cpp`の一覧に、IDと接頭辞を追加し、その勇者の2種類の肖像を用意する。
 5. 古いセーブには追加した勇者がいないため、`AllHeroes`の読み込みで補う処理(`addShogunHeroes()`)が新しい勇者に対応していることを確認する。
+   読み込みは、勇者の数が「将軍の勇者を追加する前の数」と現在の数のどちらかの場合だけ成功し、それ以外は失敗する。
+   勇者の数を変更したときは、この判定(`operator>>( AllHeroes )`)も更新する。更新しなければ、直前の版のセーブが読み込めなくなる。
 6. 自動テスト(`--test-extension-heroes`、`--test-shogun-race`)を更新する。
 
 ## 本家の更新を取り込むときの注意
