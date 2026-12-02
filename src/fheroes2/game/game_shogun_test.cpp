@@ -152,6 +152,49 @@ namespace
         }
     }
 
+    // The pool of the heroes for hire must remain exactly the same as in the original game unless there is a Shogun player in the game.
+    void verifyHeroesForHire( const bool isShogunInGame )
+    {
+        for ( const int race : { Race::NONE, Race::KNGT, Race::BARB, Race::SORC, Race::WRLK, Race::WZRD, Race::NECR } ) {
+            for ( int draw = 0; draw < 200; ++draw ) {
+                const Heroes * hero = world.GetHeroForHire( race );
+                require( hero != nullptr && ( hero->GetID() <= Heroes::CELIA || Heroes::isShogunHeroId( hero->GetID() ) ),
+                         "A hero outside of the regular heroes was offered" );
+                require( isShogunInGame || !Heroes::isShogunHeroId( hero->GetID() ), "A Shogun hero was offered in a game without Shogun players" );
+                require( race == Race::NONE || hero->GetRace() == race || hero->GetRace() == Race::NONE, "A hero of another race was offered" );
+            }
+        }
+    }
+
+    // Saves made before the Shogun heroes were introduced do not contain them.
+    void verifyLoadingOfSaveWithoutShogunHeroes()
+    {
+        AllHeroes heroes;
+        heroes.Init();
+
+        RWStreamBuf stream;
+        stream.setBigendian( true );
+        stream.put32( static_cast<uint32_t>( Heroes::GENJURO ) );
+        for ( const Heroes * hero : heroes ) {
+            if ( hero->GetID() >= Heroes::GENJURO ) {
+                break;
+            }
+
+            stream << *hero;
+        }
+
+        AllHeroes loadedHeroes;
+        stream >> loadedHeroes;
+        require( !stream.fail(), "The save without the Shogun heroes did not load" );
+
+        for ( int heroId = Heroes::GENJURO; heroId <= Heroes::SHIRANUI; ++heroId ) {
+            const Heroes * hero = loadedHeroes.Get( heroId );
+            require( hero != nullptr && hero->GetRace() == Race::SHOGUN && hero->GetID() == heroId, "The Shogun heroes were not added to the old save" );
+        }
+        require( loadedHeroes.Get( Heroes::LORDKILBURN ) != nullptr && loadedHeroes.Get( Heroes::CELIA ) != nullptr,
+                 "The original heroes disappeared from the old save" );
+    }
+
     PlayerColor startShogunMap( const char * mapPath, const bool allSelectablePlayers )
     {
         Maps::FileInfo map;
@@ -200,6 +243,9 @@ void Game::verifyShogunMap( const char * mapPath, const char * savePath )
     require( kingdom.GetRace() == Race::SHOGUN && castleIt != castles.end(), "The test map needs a Shogun castle with room to recruit" );
     Castle & castle = **castleIt;
     const int32_t castleIndex = castle.GetIndex();
+
+    verifyHeroesForHire( true );
+    verifyLoadingOfSaveWithoutShogunHeroes();
 
     Heroes * hero = castle.RecruitHero( world.GetHeroForHire( Race::SHOGUN ) );
     require( hero && hero->GetRace() == Race::SHOGUN && hero->GetColor() == shogunColor && Heroes::isShogunHeroId( hero->GetID() ),
@@ -288,6 +334,7 @@ void Game::verifyShogunRegression( const char * mp2Path, const char * nativeMapP
     players.SetStartGame();
     require( world.LoadMapMP2( mp2Path, map.version == GameVersion::SUCCESSION_WARS ), "Unable to start the original MP2 map" );
     verifyOriginalRaces();
+    verifyHeroesForHire( false );
 
     require( map.readResurrectionMap( nativeMapPath, false, fheroes2::getCurrentLanguage() ), "Unable to read the existing .fh2m map" );
     settings.setCurrentMapInfo( map );
@@ -295,8 +342,10 @@ void Game::verifyShogunRegression( const char * mp2Path, const char * nativeMapP
     players.SetStartGame();
     require( world.loadResurrectionMap( nativeMapPath ), "Unable to start the existing .fh2m map" );
     verifyOriginalRaces();
+    verifyHeroesForHire( false );
 
     require( Load( savePath ) == fheroes2::GameMode::START_GAME, "Unable to load the existing save" );
     verifyOriginalRaces();
+    verifyHeroesForHire( false );
 }
 #endif
