@@ -2965,6 +2965,12 @@ namespace
         case ICN::SHOGUN_CAPTAIN_BATTLE:
             _icnVsSprite[id] = fheroes2::ExtensionHeroes::getBattleCaptainImages();
             break;
+        case ICN::SHOGUN_CAPTAIN_PORTRAIT:
+            _icnVsSprite[id] = fheroes2::ExtensionHeroes::getCaptainPortraitImages();
+            break;
+        case ICN::SHOGUN_CAPTAIN_ICON:
+            _icnVsSprite[id] = fheroes2::ExtensionHeroes::getCaptainIconImages();
+            break;
         case ICN::MONS32:
             if ( _icnVsSprite[id].size() > 4 ) { // Veteran Pikeman
                 fheroes2::Sprite & modified = _icnVsSprite[id][4];

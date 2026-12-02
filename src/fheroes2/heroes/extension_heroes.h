@@ -49,6 +49,10 @@ namespace fheroes2
         // Images of a hero on the Adventure Map, in the same order as the images of the original "KNGT32.ICN".
         std::vector<Sprite> getMapImages();
 
+        // The portraits of a captain. Each function returns a single image.
+        std::vector<Sprite> getCaptainPortraitImages();
+        std::vector<Sprite> getCaptainIconImages();
+
         // Images of a hero and of a captain on the battlefield, in the same order as the images
         // of the original "CMBTHROK.ICN" and "CMBTCAPK.ICN".
         std::vector<Sprite> getBattleHeroImages();

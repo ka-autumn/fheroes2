@@ -54,6 +54,14 @@ namespace
             require( portrait.size() == 1 && portrait.front().width() == 101 && portrait.front().height() == 93, "Wrong portrait of a hero" );
         }
 
+        const std::vector<fheroes2::Sprite> captainPortrait = fheroes2::ExtensionHeroes::getCaptainPortraitImages();
+        require( captainPortrait.size() == 1 && captainPortrait.front().width() == 101 && captainPortrait.front().height() == 93, "Wrong portrait of a captain" );
+
+        const std::vector<fheroes2::Sprite> captainIcon = fheroes2::ExtensionHeroes::getCaptainIconImages();
+        require( captainIcon.size() == 1 && captainIcon.front().width() == 30 && captainIcon.front().height() == 22 && captainIcon.front().x() == 13
+                     && captainIcon.front().y() == 5,
+                 "Wrong small portrait of a captain" );
+
         // Heroes of the original game have no extension assets.
         require( fheroes2::ExtensionHeroes::getPortraitImages( Heroes::LORDKILBURN ).empty(), "A hero of the original game has an extension portrait" );
 

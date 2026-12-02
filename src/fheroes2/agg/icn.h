@@ -1150,6 +1150,9 @@ namespace ICN
         // The images of heroes and of captains on the battlefield, which correspond to the ones in CMBTHROK and CMBTCAPK.
         SHOGUN_HERO_BATTLE,
         SHOGUN_CAPTAIN_BATTLE,
+        // The portraits of a captain, which correspond to the ones in PORT0090 and MINICAPT.
+        SHOGUN_CAPTAIN_PORTRAIT,
+        SHOGUN_CAPTAIN_ICON,
 
         // IMPORTANT! Put any new entry just above this one.
         LASTICN

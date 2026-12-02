@@ -234,6 +234,18 @@ def save_portraits():
         resample(small, 30, 22).save(OUTPUT_DIR / f"shogun_hero_icon_{hero['name']}.bmp")
 
 
+def save_captain_portraits():
+    captain = {"name": "captain", "background": (88, 96, 104, 255), "armor": CAPTAIN_ARMOR, "hair": CAPTAIN_HELMET, "long_hair": False}
+
+    portrait = Canvas(101, 93)
+    draw_bust(portrait, captain, 0)
+    portrait.save(OUTPUT_DIR / "shogun_captain_portrait.bmp")
+
+    small = Canvas(101, 93)
+    draw_bust(small, captain, 0)
+    resample(small, 30, 22).save(OUTPUT_DIR / "shogun_captain_icon.bmp")
+
+
 def save_layout():
     # The foot positions are the pixel positions inside the images, at which the bottom center of a figure is located.
     text = """# The positions inside the images, at which the feet of the figures are located.
@@ -251,6 +263,7 @@ def main():
     save_battle_hero_images()
     save_battle_captain_images()
     save_portraits()
+    save_captain_portraits()
     save_layout()
     print(f"Images are saved into {OUTPUT_DIR}")
 

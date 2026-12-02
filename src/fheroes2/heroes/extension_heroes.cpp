@@ -84,6 +84,8 @@ namespace
     std::vector<fheroes2::Sprite> loadedMapImages;
     std::vector<fheroes2::Sprite> loadedBattleHeroImages;
     std::vector<fheroes2::Sprite> loadedBattleCaptainImages;
+    fheroes2::Sprite loadedCaptainPortrait;
+    fheroes2::Sprite loadedCaptainIcon;
 
     [[noreturn]] void reportError( const std::string & message )
     {
@@ -250,6 +252,18 @@ namespace fheroes2::ExtensionHeroes
         std::vector<Sprite> battleCaptainImages
             = readFrames( reader, "shogun_captain_battle", battleCaptainImageCount, layout.battleCaptainFoot, battleCaptainFootPosition, true );
 
+        const std::string captainPortraitName = "shogun_captain_portrait.image";
+        Sprite captainPortrait = readImage( reader, captainPortraitName );
+        checkSize( captainPortrait, bigPortraitSize, captainPortraitName );
+        captainPortrait.setPosition( 0, 0 );
+
+        const std::string captainIconName = "shogun_captain_icon.image";
+        Sprite captainIcon = readImage( reader, captainIconName );
+        checkSize( captainIcon, smallPortraitSize, captainIconName );
+        captainIcon.setPosition( smallPortraitPosition.x, smallPortraitPosition.y );
+
+        loadedCaptainPortrait = std::move( captainPortrait );
+        loadedCaptainIcon = std::move( captainIcon );
         loadedHeroAssets = std::move( heroAssets );
         loadedMapImages = std::move( mapImages );
         loadedBattleHeroImages = std::move( battleHeroImages );
@@ -260,6 +274,16 @@ namespace fheroes2::ExtensionHeroes
     {
         const auto iter = loadedHeroAssets.find( heroId );
         return iter == loadedHeroAssets.end() ? std::vector<Sprite>{} : std::vector<Sprite>{ iter->second.bigPortrait };
+    }
+
+    std::vector<Sprite> getCaptainPortraitImages()
+    {
+        return loadedCaptainPortrait.empty() ? std::vector<Sprite>{} : std::vector<Sprite>{ loadedCaptainPortrait };
+    }
+
+    std::vector<Sprite> getCaptainIconImages()
+    {
+        return loadedCaptainIcon.empty() ? std::vector<Sprite>{} : std::vector<Sprite>{ loadedCaptainIcon };
     }
 
     std::vector<Sprite> getMapImages()
