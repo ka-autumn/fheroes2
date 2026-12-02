@@ -181,8 +181,8 @@ public:
 
         // Resurrection expansion heroes.
 
-        // Shogun heroes. They are not present in the original game. The IDs must remain consecutive
-        // because the hire logic and the portrait lookup treat them as a range.
+        // Heroes of this fork. They are not present in the upstream project.
+        // Shogun heroes. The IDs must remain consecutive because the hire logic and the portrait lookup treat them as a range.
         GENJURO,
         RYUZO,
         TOMOE,

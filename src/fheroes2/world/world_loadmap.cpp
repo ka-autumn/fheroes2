@@ -592,7 +592,7 @@ bool World::LoadMapMP2( const std::string & filename, const bool isOriginalMp2Fi
                     const Kingdom & kingdom = GetKingdom( colorRace.first );
 
                     if ( colorRace.second == Race::RAND && colorRace.first != PlayerColor::NONE ) {
-                        colorRace.second = kingdom.GetRace() == Race::SHOGUN ? Race::KNGT : kingdom.GetRace();
+                        colorRace.second = kingdom.GetRace();
                     }
 
                     // Check if the kingdom has exceeded the limit on hired heroes

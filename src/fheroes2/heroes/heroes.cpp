@@ -147,12 +147,13 @@ namespace
         return { Heroes::LORDKILBURN, Heroes::CELIA };
     }
 
+    // The players who have been defeated remain in the list, so the Shogun heroes are offered until the end of the game
+    // if there was a Shogun player at the start. This is consistent with the heroes of the defeated players of the other races.
     bool isShogunPlayerInGame()
     {
         const Players & players = Settings::Get().GetPlayers();
 
-        return std::any_of( players.begin(), players.end(),
-                            []( const Player * player ) { return player != nullptr && player->isPlay() && player->GetRace() == Race::SHOGUN; } );
+        return std::any_of( players.begin(), players.end(), []( const Player * player ) { return player != nullptr && player->GetRace() == Race::SHOGUN; } );
     }
 
     int getObjectMoraleModifiers( const std::set<MP2::MapObjectType> & objectTypes, std::string * output )
@@ -503,7 +504,8 @@ void Heroes::LoadFromMP2( const int32_t mapIndex, const PlayerColor colorType, c
         // Portrait sprite index. It should be increased by 1 as in the original game hero IDs start from 0.
         _portrait = dataStream.get() + 1;
 
-        if ( !isValidId( _portrait ) ) {
+        // The Shogun heroes don't exist in the MP2 format, so the portrait IDs of the original game must remain the only valid ones.
+        if ( !isValidId( _portrait ) || isShogunHeroId( _portrait ) ) {
             DEBUG_LOG( DBG_GAME, DBG_WARN, "Invalid MP2 file format: incorrect custom portrait ID: " << _portrait )
             _portrait = _id;
         }
@@ -2718,6 +2720,10 @@ IStreamBase & operator>>( IStreamBase & stream, AllHeroes & heroes )
     // Without the Shogun heroes the hero lookup by ID would go out of bounds.
     if ( heroesRef.size() == Heroes::GENJURO ) {
         heroes.addShogunHeroes();
+    }
+    else if ( heroesRef.size() != Heroes::HEROES_COUNT ) {
+        // The IDs of the heroes in such a save don't correspond to the IDs in this version, so the save cannot be used.
+        stream.setFail();
     }
 
     return stream;
