@@ -143,8 +143,12 @@ Invalid 'ja_extended.h2d' file: the file was not found.
    ```
 
    ```powershell
-   .\build\h2dmgr.exe combine files\data\ja_extended.h2d C:\temp\agg\HEROES2\kb.pal "files\extension\samurai\*.bmp" files\extension\samurai\samurai_anim.txt
+   .\build\h2dmgr.exe combine files\data\ja_extended.h2d C:\temp\agg\HEROES2\kb.pal "files\extension\samurai\*.bmp" files\extension\samurai\samurai_anim.txt "files\extension\shogun_hero\*.bmp" files\extension\shogun_hero\shogun_hero_layout.txt
    ```
+
+   `ja_extended.h2d`には、将軍の勇者の素材([EXTENSION_HEROES.md](EXTENSION_HEROES.md))も入っている。
+   上のように、勇者の素材も一緒に指定する。侍の素材だけで作り直すと、勇者の素材が欠けてゲームが起動しなくなる。
+   `h2dmgr`で画像を読み込むために、手順1の`cmake`には`-DENABLE_IMAGE=ON`も付ける。
 
 5. 実行ファイルのフォルダの`files\data\`へ`ja_extended.h2d`をコピーし(「ファイルの置き場所」を参照)、
    ゲームを起動し直す。コードの変更と再ビルドは不要。
