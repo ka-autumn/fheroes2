@@ -1140,6 +1140,20 @@ namespace ICN
         SAMURAI,
         MONH_SAMURAI,
 
+        // Images of heroes which don't exist in the original game.
+        SHOGUN_HERO_PORTRAIT_GENJURO,
+        SHOGUN_HERO_PORTRAIT_RYUZO,
+        SHOGUN_HERO_PORTRAIT_TOMOE,
+        SHOGUN_HERO_PORTRAIT_SHIRANUI,
+        // The images of heroes on the Adventure Map, which correspond to the ones in KNGT32.
+        SHOGUN_HERO_MAP,
+        // The images of heroes and of captains on the battlefield, which correspond to the ones in CMBTHROK and CMBTCAPK.
+        SHOGUN_HERO_BATTLE,
+        SHOGUN_CAPTAIN_BATTLE,
+        // The portraits of a captain, which correspond to the ones in PORT0090 and MINICAPT.
+        SHOGUN_CAPTAIN_PORTRAIT,
+        SHOGUN_CAPTAIN_ICON,
+
         // IMPORTANT! Put any new entry just above this one.
         LASTICN
     };

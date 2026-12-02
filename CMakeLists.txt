@@ -101,6 +101,7 @@ if(CMAKE_BUILD_TYPE STREQUAL "Debug" OR CMAKE_CONFIGURATION_TYPES)
 	add_test(NAME shogun_race COMMAND fheroes2 --test-shogun-race CONFIGURATIONS Debug)
 	# The test reads "files/data/ja_extended.h2d" from the source directory.
 	add_test(NAME extension_monsters COMMAND fheroes2 --test-extension-monsters CONFIGURATIONS Debug WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+	add_test(NAME extension_heroes COMMAND fheroes2 --test-extension-heroes CONFIGURATIONS Debug WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 endif()
 
 set(FHEROES2_FONT_FILES)

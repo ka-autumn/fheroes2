@@ -859,8 +859,10 @@ namespace fheroes2
 
         switch ( race ) {
         case Race::KNGT:
-        case Race::SHOGUN:
             preparePortrait( ICN::CMBTHROK, 4, false );
+            break;
+        case Race::SHOGUN:
+            preparePortrait( ICN::SHOGUN_HERO_BATTLE, 4, false );
             break;
         case Race::BARB:
             preparePortrait( ICN::CMBTHROB, 5, false );

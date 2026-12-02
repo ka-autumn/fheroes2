@@ -181,6 +181,13 @@ public:
 
         // Resurrection expansion heroes.
 
+        // Heroes of this fork. They are not present in the upstream project.
+        // Shogun heroes. The IDs must remain consecutive because the hire logic and the portrait lookup treat them as a range.
+        GENJURO,
+        RYUZO,
+        TOMOE,
+        SHIRANUI,
+
         // IMPORTANT! Put all new heroes just above this line.
         HEROES_COUNT
     };
@@ -720,6 +727,11 @@ public:
     static const fheroes2::Sprite & GetPortrait( const int heroId, const int portraitType );
     static const char * getDefaultName( const int heroId );
 
+    static bool isShogunHeroId( const int32_t heroId )
+    {
+        return heroId >= GENJURO && heroId <= SHIRANUI;
+    }
+
     static bool isValidId( const int32_t heroId )
     {
         return heroId > UNKNOWN && heroId < HEROES_COUNT;
@@ -851,8 +863,11 @@ public:
     // and by the count of her default names.
     static constexpr size_t getMaximumAllowedHeroes()
     {
-        // We exclude the "UNKNOWN" hero, the "debug" hero, all 17 heroes from campaign.
-        return Heroes::HEROES_COUNT - 2 - 17;
+        constexpr int numOfShogunHeroes{ Heroes::SHIRANUI - Heroes::GENJURO + 1 };
+
+        // We exclude the "UNKNOWN" hero, the "debug" hero, all 17 heroes from campaign and the Shogun heroes
+        // (the Shogun heroes are not available on the maps of the original format).
+        return Heroes::HEROES_COUNT - 2 - 17 - numOfShogunHeroes;
     }
 
     Heroes * Get( const int heroId ) const;
@@ -886,6 +901,9 @@ public:
 private:
     friend OStreamBase & operator<<( OStreamBase & stream, const AllHeroes & heroes );
     friend IStreamBase & operator>>( IStreamBase & stream, AllHeroes & heroes );
+
+    // Appends the Shogun heroes. They must be added right after the debug hero.
+    void addShogunHeroes();
 
     std::vector<std::unique_ptr<Heroes>> _heroes;
 };

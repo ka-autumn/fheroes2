@@ -35,6 +35,9 @@ LITERALS_AND_COMMENTS = re.compile(
 )
 RACE_CASE = r"\bcase\s+(?:(?:::\s*)?Race\s*::\s*)?(?P<race>KNGT|BARB|SORC|WRLK|WZRD|NECR|SHOGUN)\s*:"
 TOKENS = re.compile(r"\bswitch\b|" + RACE_CASE + r"|[(){}]")
+# A conditional expression which replaces the Shogun by the Knight, e.g. "race == Race::SHOGUN ? Race::KNGT : race".
+# The Shogun must have its own value or must be handled explicitly instead.
+KNIGHT_SUBSTITUTION = re.compile(r"\bSHOGUN\b[^;{}?]*\?\s*(?:(?:::\s*)?Race\s*::\s*)?KNGT\b")
 EXEMPT_SWITCHES = {
     (
         "editor/editor_map_specs_window.cpp",
@@ -82,6 +85,12 @@ def race_switches(source: str):
             open_switches[-1][2].add(token["race"])
 
 
+def knight_substitutions(source: str):
+    code = LITERALS_AND_COMMENTS.sub(lambda match: re.sub(r"[^\n]", " ", match[0]), source)
+    for match in KNIGHT_SUBSTITUTION.finditer(code):
+        yield code.count("\n", 0, match.start()) + 1
+
+
 def main() -> int:
     unused_exemptions = set(EXEMPT_SWITCHES)
     covered = 0
@@ -90,9 +99,11 @@ def main() -> int:
         if path.suffix not in (".cpp", ".h"):
             continue
         source = path.read_text(encoding="utf-8")
+        name = path.relative_to(SOURCE_ROOT).as_posix()
+        for line in knight_substitutions(source):
+            errors.append(f"{name}:{line}: the Shogun is replaced by the Knight")
         if "switch" not in source or "case" not in source:
             continue
-        name = path.relative_to(SOURCE_ROOT).as_posix()
         for selector, line, races in race_switches(source):
             original_cases = races & ORIGINAL_RACES
             if not original_cases:

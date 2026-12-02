@@ -872,6 +872,14 @@ int ICN::getHeroPortraitIcnId( const int heroId )
         return ICN::PORT0070;
     case Heroes::DEBUG_HERO:
         return ICN::PORT0059;
+    case Heroes::GENJURO:
+        return ICN::SHOGUN_HERO_PORTRAIT_GENJURO;
+    case Heroes::RYUZO:
+        return ICN::SHOGUN_HERO_PORTRAIT_RYUZO;
+    case Heroes::TOMOE:
+        return ICN::SHOGUN_HERO_PORTRAIT_TOMOE;
+    case Heroes::SHIRANUI:
+        return ICN::SHOGUN_HERO_PORTRAIT_SHIRANUI;
     default:
         // Did you add a new hero? Add the logic above!
         assert( 0 );

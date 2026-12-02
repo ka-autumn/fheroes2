@@ -50,6 +50,7 @@
 #include "component_base.h"
 #include "exception.h"
 #include "game.h"
+#include "game_extension_hero_test.h"
 #include "game_extension_monster_test.h"
 #include "game_init.h"
 #include "game_invalid_assets.h"
@@ -77,6 +78,10 @@ int main( int argc, char ** argv )
             Game::verifyExtensionMonsters();
             return EXIT_SUCCESS;
         }
+        if ( argc == 2 && std::strcmp( argv[1], "--test-extension-heroes" ) == 0 ) {
+            Game::verifyExtensionHeroes();
+            return EXIT_SUCCESS;
+        }
 #endif
 
         auto hardwareComponent = Game::createHardwareComponent();
@@ -99,6 +104,10 @@ int main( int argc, char ** argv )
 #if defined( WITH_DEBUG )
         if ( argc == 4 && std::strcmp( argv[1], "--test-shogun-map" ) == 0 ) {
             Game::verifyShogunMap( argv[2], argv[3] );
+            return EXIT_SUCCESS;
+        }
+        if ( argc == 3 && std::strcmp( argv[1], "--save-shogun-hero-images" ) == 0 ) {
+            Game::saveShogunHeroImages( argv[2] );
             return EXIT_SUCCESS;
         }
         if ( argc == 3 && std::strcmp( argv[1], "--test-shogun-playthrough" ) == 0 ) {
