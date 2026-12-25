@@ -1,6 +1,6 @@
 ###########################################################################
 #   fheroes2: https://github.com/ihhub/fheroes2                           #
-#   Copyright (C) 2022                                                    #
+#   Copyright (C) 2022 - 2026                                             #
 #                                                                         #
 #   This program is free software; you can redistribute it and/or modify  #
 #   it under the terms of the GNU General Public License as published by  #
@@ -42,5 +42,11 @@ LOCAL_CPP_FEATURES := exceptions rtti
 LOCAL_CPPFLAGS := \
     -std=c++17 \
     $(FHEROES2_CPP_WARN_OPTIONS)
+
+# SDL_ttf is an optional package: without its sources the game still builds, but cannot render CJK text
+ifneq ($(wildcard $(LOCAL_PATH)/../SDL2_ttf/Android.mk),)
+LOCAL_SHARED_LIBRARIES += SDL2_ttf
+LOCAL_CFLAGS += -DWITH_CJK_TEXT
+endif
 
 include $(BUILD_SHARED_LIBRARY)
