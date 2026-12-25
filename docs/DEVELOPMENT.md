@@ -33,7 +33,16 @@ Please follow the instructions below to be able to build the project from source
 * Go to the directory `script/android` and run the file `install_packages.bat` if your development platform is Windows or
   `install_packages.sh` if your development platform is macOS or Linux. This script will install all the required packages
   to build the project using Android Studio.
+* To render CJK text (Chinese or Japanese), unpack the source release of [SDL2_ttf](https://github.com/libsdl-org/SDL_ttf/releases)
+  2.x so that the files `Android.mk`, `SDL_ttf.c`, `SDL_ttf.h` and the directory `external/freetype` are located in the directory
+  `android/app/jni/SDL2_ttf`. This package is optional: without it the project still builds, but CJK text is not rendered.
+  The game uses the CJK font of the device. To use another font, put it in the directory `files/fonts` before the build.
+* Build the translation files in the directory `files/lang` (`*.mo`) before the build, otherwise they are not included
+  in the application.
 * Launch Android Studio, open the project in the `android` directory and run the build.
+* On Windows, the build fails with the "No such file or directory" error if the path to the project directory is long, because
+  the paths to the intermediate files exceed 260 characters. Place the project in a directory with a short path, or map
+  the project directory to a drive letter using the `subst` command and run the build from this drive.
 
 ### iOS
 

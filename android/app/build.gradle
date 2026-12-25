@@ -131,8 +131,17 @@ tasks.register('copyTranslations', Copy) {
     into 'src/main/assets/files/lang'
 }
 
+tasks.register('copyFonts', Copy) {
+    from('../../files/fonts') {
+        include '*.ttf'
+        include '*.ttc'
+        include '*.otf'
+    }
+    into 'src/main/assets/files/fonts'
+}
+
 tasks.register('generateAssetsDigest') {
-    dependsOn copyFH2M, copyH2D, copyTimidity, copyTranslations
+    dependsOn copyFH2M, copyH2D, copyTimidity, copyTranslations, copyFonts
 
     doLast {
         final java.nio.file.Path assetsDirPath = layout.projectDirectory.getAsFile()

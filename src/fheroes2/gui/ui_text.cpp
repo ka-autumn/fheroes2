@@ -676,6 +676,13 @@ namespace
         for ( const std::string & fontDirectory : linuxFontDirectories ) {
             appendPreferredFontsRecursively( fontPaths, fontDirectory );
         }
+#elif defined( ANDROID )
+        // The system fonts are not scanned by name here: the directory holds hundreds of fonts for other scripts.
+        // The first face of the Noto CJK collections is the Japanese one, which TTF_OpenFont() picks.
+        for ( const std::string & fontPath : { std::string( "/system/fonts/NotoSansCJK-Regular.ttc" ), std::string( "/system/fonts/NotoSansCJKjp-Regular.otf" ),
+                                               std::string( "/system/fonts/NotoSerifCJK-Regular.ttc" ), std::string( "/system/fonts/DroidSansFallback.ttf" ) } ) {
+            appendFontPathIfExists( fontPaths, fontPath );
+        }
 #endif
 
         return fontPaths;
