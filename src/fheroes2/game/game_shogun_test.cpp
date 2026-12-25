@@ -75,7 +75,10 @@ namespace
                  "Shogun missing in backward MP2 selection" );
         require( Race::getNextRace( Race::NECR ) == Race::RAND && Race::getPreviousRace( Race::RAND ) == Race::NECR, "The editor or native map race selection changed" );
         for ( int index = 0; index <= 7; ++index ) {
-            require( Race::IndexToRace( index ) != Race::SHOGUN, "Shogun leaked into map race indices" );
+            // The result is widened first: comparing the narrow return type with Shogun directly is always true,
+            // which Clang rejects, and the check would silently stop working if the return type became wider.
+            const int race = Race::IndexToRace( index );
+            require( race != Race::SHOGUN, "Shogun leaked into map race indices" );
         }
         for ( int draw = 0; draw < 100; ++draw ) {
             require( Race::Rand() != Race::SHOGUN, "Shogun leaked into random races" );
