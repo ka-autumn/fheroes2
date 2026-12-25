@@ -1,6 +1,6 @@
 ###########################################################################
 #   fheroes2: https://github.com/ihhub/fheroes2                           #
-#   Copyright (C) 2022 - 2024                                             #
+#   Copyright (C) 2022 - 2026                                             #
 #                                                                         #
 #   This program is free software; you can redistribute it and/or modify  #
 #   it under the terms of the GNU General Public License as published by  #
@@ -44,5 +44,8 @@ FHEROES2_CPP_WARN_OPTIONS := \
     -Wold-style-cast \
     -Woverloaded-virtual \
     -Wsuggest-override
+
+# The game draws CJK text glyph by glyph, so the text shaping engine bundled with SDL_ttf is not needed
+SUPPORT_HARFBUZZ := false
 
 include $(call all-subdir-makefiles)
